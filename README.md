@@ -1,1 +1,47 @@
 # cvhjelp.no
+
+En norsk Next.js-app for å komme i gang med CV-en. Første versjon inneholder
+en responsiv forside og introduksjonssider for de to planlagte arbeidsflytene.
+
+## Lokal utvikling
+
+Krever Node.js 20.9 eller nyere.
+
+```sh
+npm install
+npm run dev
+```
+
+Åpne [http://localhost:3000](http://localhost:3000). Kontroller prosjektet med:
+
+```sh
+npm test
+npm run lint
+npm run build
+```
+
+## Deploy til Vercel
+
+1. Importer GitHub-repoet `mjhaugsdal/cvhjelp.no` fra [Vercel](https://vercel.com/new).
+2. Behold standardinnstillingene for Next.js og la Vercel bygge prosjektet.
+3. Åpne den genererte `*.vercel.app`-adressen og kontroller forsiden og begge
+   valgene på mobil og desktop. Bruk en preview-deploy for midlertidig testing.
+4. Koble til produksjonsgrenen først når prosjektet er klart for det.
+
+Vercel-konto og repo-tilgang kreves for å koble til og verifisere en deploy.
+Disse eksterne stegene er ikke utført fra utviklingsmiljøet; ingen deployadresse
+er derfor oppgitt som verifisert.
+
+## Miljøvariabler
+
+Denne grunnversjonen trenger ingen miljøvariabler. Ikke legg hemmeligheter i
+repoet eller i klienteksponerte `NEXT_PUBLIC_`-variabler. Hvis senere funksjoner
+krever API-nøkler, legg dem kun inn som server-side miljøvariabler i Vercel og
+lokalt i en ikke-innsjekket `.env.local`-fil.
+
+## Verifisering
+
+`npm test`, `npm run lint` og `npm run build` kjøres lokalt. Kontroller også
+begge inngangene ved å åpne dem fra forsiden; de viser foreløpig en tydelig
+introduksjon, siden CV-arbeidsflytene kommer i senere milepæler. En faktisk
+Vercel-deploy må verifiseres etter at repoet er koblet til en Vercel-konto.

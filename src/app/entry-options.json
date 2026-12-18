@@ -1,0 +1,12 @@
+[
+  {
+    "label": "Lag ny CV",
+    "href": "/ny-cv",
+    "description": "Start med blanke ark og bygg CV-en steg for steg."
+  },
+  {
+    "label": "Forbedre CV-en jeg allerede har",
+    "href": "/forbedre-cv",
+    "description": "Ta utgangspunkt i en CV du allerede har."
+  }
+]
