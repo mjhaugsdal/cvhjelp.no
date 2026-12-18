@@ -2,7 +2,7 @@
 
 :root {
   --ink: #20352f;
-  --muted: #64736d;
+  --muted: #61706a;
   --paper: #fbfaf6;
   --green: #245c48;
   --green-dark: #184936;
@@ -38,7 +38,7 @@ a {
 
 .focus-ring:focus-visible,
 .skip-link:focus-visible {
-  outline: 3px solid var(--coral);
+  outline: 3px solid var(--green);
   outline-offset: 4px;
 }
 
@@ -496,7 +496,7 @@ a {
 }
 
 .step-number {
-  color: var(--coral);
+  color: var(--green);
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.35rem;
   font-style: italic;
