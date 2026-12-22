@@ -569,6 +569,17 @@ a {
   padding: 2rem 0 5rem;
 }
 
+.cv-builder-shell {
+  width: min(1180px, calc(100% - 36px));
+}
+
+.cv-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
 .cv-shell .back-link {
   display: inline-block;
   margin-bottom: 2rem;
@@ -617,6 +628,76 @@ a {
   border-radius: 15px;
   background: white;
   padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.cv-preview {
+  min-width: 0;
+}
+
+.cv-preview-document {
+  width: min(210mm, 100%);
+  min-height: 297mm;
+  margin: 0 auto;
+  background: white;
+  box-shadow: 0 8px 36px rgb(32 53 47 / 10%);
+  padding: 18mm;
+  color: #20352f;
+  font-size: 10.5pt;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cv-preview-header {
+  border-bottom: 2px solid #245c48;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+}
+
+.cv-preview-header h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+.cv-preview-header p,
+.cv-preview-body {
+  margin: 0.25rem 0 0;
+  white-space: pre-wrap;
+}
+
+.cv-preview-section {
+  margin-top: 1.35rem;
+}
+
+.cv-preview-section h3 {
+  margin: 0 0 0.55rem;
+  color: #245c48;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  break-after: avoid-page;
+}
+
+.cv-preview-entry {
+  margin-top: 0.8rem;
+  break-inside: avoid-page;
+}
+
+.cv-preview-entry h4 {
+  margin: 0;
+  font-size: 1rem;
+  break-after: avoid-page;
+}
+
+.cv-preview-meta {
+  margin: 0.15rem 0 0;
+  color: #61706a;
+  font-size: 0.9rem;
+}
+
+.cv-preview-body {
+  margin-top: 0.35rem;
 }
 
 .cv-form h2 {
@@ -935,6 +1016,16 @@ a {
     min-height: 0;
     padding: 1.25rem;
   }
+
+  .cv-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .cv-preview-document {
+    width: 100%;
+    min-height: 0;
+    padding: 1.25rem;
+  }
 }
 
 @media (max-width: 390px) {
@@ -974,6 +1065,32 @@ a {
 @media print {
   body {
     background: white;
+  }
+
+  .cv-builder-shell {
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cv-builder-shell > :not(.cv-workspace) {
+    display: none !important;
+  }
+
+  .cv-workspace {
+    display: block;
+  }
+
+  .cv-form {
+    display: none;
+  }
+
+  .cv-preview-document {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    box-shadow: none;
+    padding: 0;
   }
 
   .pdf-demo-shell {
