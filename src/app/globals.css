@@ -653,6 +653,52 @@ a {
   padding-bottom: 1rem;
 }
 
+.cv-preview-heading {
+  min-width: 0;
+  flex: 1;
+}
+
+.cv-preview-photo {
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.cv-template-modern .cv-preview-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  border-bottom-color: #e98d6a;
+}
+
+.cv-template-modern .cv-preview-section h3 {
+  border-left: 3px solid #e98d6a;
+  padding-left: 0.6rem;
+}
+
+.cv-template-academic {
+  color: #252b35;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.cv-template-academic .cv-preview-header {
+  border-bottom: 1px solid #394b67;
+  text-align: center;
+}
+
+.cv-template-academic .cv-preview-section h3 {
+  border-bottom: 1px solid #aeb8c7;
+  color: #394b67;
+  font-family: Arial, Helvetica, sans-serif;
+  padding-bottom: 0.25rem;
+}
+
+.cv-template-academic .cv-preview-meta {
+  color: #505b6b;
+}
+
 .cv-preview-header h2 {
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
@@ -808,6 +854,69 @@ a {
 }
 
 .cv-entry legend {
+  font-weight: 700;
+}
+
+.cv-template-picker {
+  min-width: 0;
+  margin: 1.5rem 0;
+  border: 1px solid #dfe4dc;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.cv-template-picker legend {
+  font-weight: 700;
+}
+
+.cv-template-picker > p {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.cv-template-options {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.cv-template-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  border: 1px solid #dfe4dc;
+  border-radius: 0.4rem;
+  padding: 0.75rem;
+  cursor: pointer;
+}
+
+.cv-template-option:has(input:checked) {
+  border-color: var(--green);
+  background: #f5f8f4;
+}
+
+.cv-template-option input {
+  margin-top: 0.25rem;
+  accent-color: var(--green);
+}
+
+.cv-template-option > span {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.cv-template-option > span > span:last-child {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.cv-template-recommended {
+  width: fit-content;
+  border-radius: 1rem;
+  background: var(--mint);
+  padding: 0.1rem 0.45rem;
+  color: var(--green-dark);
+  font-size: 0.75rem;
   font-weight: 700;
 }
 

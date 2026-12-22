@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { type CVDocument } from "@/lib/cv-document";
 import { getSummarySections, newDocument, steps, validateStep } from "@/lib/guided-cv";
+import { cvTemplates, getTemplateRecommendation } from "@/lib/cv-templates";
 import { CvPreview } from "./cv-preview";
 
 type Content = CVDocument["content"];
@@ -48,6 +49,7 @@ export default function NewCvPage() {
   const [reviewing, setReviewing] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const photo = document.content.personalDetails?.photo;
+  const recommendation = getTemplateRecommendation(document);
 
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo); }, [photo]);
 
@@ -156,6 +158,31 @@ export default function NewCvPage() {
       <div className="cv-workspace">
         <form className="cv-form" onSubmit={submit} noValidate>
           <h2 tabIndex={-1} ref={heading}>{reviewing ? "Se gjennom opplysningene" : steps[step]}</h2>
+          <fieldset className="cv-template-picker">
+            <legend>Velg mal</legend>
+            <p>Anbefalt for innholdet ditt: {cvTemplates.find((template) => template.id === recommendation.templateId)?.name}. {recommendation.reason} Du kan velge fritt.</p>
+            <div className="cv-template-options">
+              {cvTemplates.map((template) => (
+                <label className="cv-template-option" key={template.id}>
+                  <input
+                    type="radio"
+                    name="cv-template"
+                    value={template.id}
+                    checked={document.presentation.templateId === template.id}
+                    onChange={() => setDocument((current) => ({
+                      ...current,
+                      presentation: { ...current.presentation, templateId: template.id },
+                    }))}
+                  />
+                  <span>
+                    <strong>{template.name}</strong>
+                    {template.id === recommendation.templateId && <span className="cv-template-recommended">Anbefalt</span>}
+                    <span>{template.description}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           {reviewing ? (
             <section className="cv-summary" aria-label="Oppsummering av CV-opplysninger">
               <p>Kontroller opplysningene. Du kan gå tilbake og rette dem i hvert steg.</p>
