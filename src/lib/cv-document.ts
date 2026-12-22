@@ -52,6 +52,7 @@ export const CVDocumentSchema = z.object({
   content: z.object({
     language: z.string().trim().min(2).max(35),
     targetRole: z.string().trim().min(1).optional(),
+    jobPosting: z.string().trim().min(1).optional(),
     occupationCategory: z.string().trim().min(1).optional(),
     personalDetails: z
       .object({

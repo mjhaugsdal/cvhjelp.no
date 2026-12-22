@@ -563,6 +563,164 @@ a {
   line-height: 1.75;
 }
 
+.cv-shell {
+  width: min(760px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 2rem 0 5rem;
+}
+
+.cv-shell .back-link {
+  display: inline-block;
+  margin-bottom: 2rem;
+}
+
+.cv-shell h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.5rem, 7vw, 4rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+
+.cv-shell > p:not(.eyebrow),
+.cv-form > p,
+.cv-field p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.cv-shell nav {
+  margin: 2rem 0;
+}
+
+.cv-shell progress {
+  width: 100%;
+  accent-color: var(--green);
+}
+
+.cv-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-left: 1.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.cv-progress [aria-current="step"] {
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
+.cv-form {
+  border: 1px solid #dfe4dc;
+  border-radius: 15px;
+  background: white;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.cv-form h2 {
+  margin-top: 0;
+}
+
+.cv-field {
+  display: grid;
+  gap: 0.4rem;
+  margin: 1.2rem 0;
+}
+
+.cv-field label {
+  font-weight: 700;
+}
+
+.cv-field p {
+  margin: 0;
+}
+
+.cv-field input:not([type="file"]),
+.cv-field textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #82958a;
+  border-radius: 0.4rem;
+  padding: 0.7rem;
+  color: var(--ink);
+  font: inherit;
+}
+
+.cv-field input[type="file"] {
+  max-width: 100%;
+  font: inherit;
+}
+
+.cv-field textarea {
+  resize: vertical;
+}
+
+.cv-field :focus-visible,
+.cv-form button:focus-visible,
+.cv-form h2:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+
+.cv-field [aria-invalid="true"] {
+  border-color: #a52e24;
+}
+
+.cv-error {
+  color: #a52e24 !important;
+  font-weight: 700;
+}
+
+.cv-collection {
+  margin: 1.5rem 0;
+}
+
+.cv-entry {
+  min-width: 0;
+  margin: 1rem 0;
+  border: 1px solid #dfe4dc;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.cv-entry legend {
+  font-weight: 700;
+}
+
+.cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.cv-primary,
+.cv-secondary {
+  border: 1px solid var(--green);
+  border-radius: 0.5rem;
+  background: white;
+  color: var(--green-dark);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.7rem 1rem;
+}
+
+.cv-primary {
+  background: var(--green);
+  color: white;
+}
+
+.cv-primary:hover {
+  background: var(--green-dark);
+}
+
+.cv-secondary:hover {
+  background: var(--mint);
+}
+
 .pdf-demo-shell {
   min-height: 100vh;
   padding: 2rem 1rem 4rem;
