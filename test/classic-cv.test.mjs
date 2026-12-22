@@ -41,6 +41,40 @@ test("new CVs produce no empty preview sections", () => {
   assert.deepEqual(getClassicCvSections(newDocument()), []);
 });
 
+test("classic CV filters blank skill and language rows before joining", () => {
+  const document = newDocument();
+  document.content.skills = [{ id: "1", name: "" }, { id: "2", name: "  " }];
+  document.content.languages = [{ id: "3", name: "" }, { id: "4", name: "  " }];
+
+  assert.deepEqual(getClassicCvSections(document), []);
+
+  document.content.skills.splice(1, 0, { id: "5", name: "Samarbeid", level: "God" });
+  document.content.languages.splice(1, 0, { id: "6", name: "Norsk", proficiency: "Morsmål" });
+  const sections = getClassicCvSections(document);
+  assert.equal(sections[0].entries[0].body, "Samarbeid · God");
+  assert.equal(sections[1].entries[0].body, "Norsk · Morsmål");
+});
+
+test("classic CV omits whitespace-only headings without losing other content", () => {
+  const document = newDocument();
+  document.content.experience = [{ id: "1", role: "  ", employer: "  " }];
+  document.content.education = [{ id: "2", qualification: "  ", institution: "  " }];
+  document.content.certificates = [{ id: "3", name: "  " }];
+  document.content.courses = [{ id: "4", name: "  " }];
+
+  assert.deepEqual(getClassicCvSections(document), []);
+
+  document.content.experience[0].employer = "Arbeidsgiver";
+  document.content.education[0].institution = "Skole";
+  document.content.certificates[0].issuer = "Utsteder";
+  document.content.courses[0].provider = "Tilbyder";
+  const sections = getClassicCvSections(document);
+  assert.deepEqual(sections.map(({ entries }) => entries[0].heading), ["", "", "", ""]);
+  assert.deepEqual(sections.map(({ entries }) => entries[0].meta), [
+    "Arbeidsgiver", "Skole", "Utsteder", "Tilbyder",
+  ]);
+});
+
 test("classic CV includes education, languages, certificates, and courses", () => {
   const document = newDocument();
   document.content.education = [{

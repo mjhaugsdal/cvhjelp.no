@@ -28,7 +28,7 @@ export function getClassicCvSections(document: CVDocument): ClassicCvSection[] {
     sections.push({
       title: "Arbeidserfaring",
       entries: content.experience.map((entry) => ({
-        heading: entry.role,
+        heading: entry.role.trim(),
         meta: joinPresent(entry.employer, entry.location, dateRange(entry.startDate, entry.endDate)),
         body: entry.description,
       })),
@@ -38,7 +38,7 @@ export function getClassicCvSections(document: CVDocument): ClassicCvSection[] {
     sections.push({
       title: "Utdanning",
       entries: content.education.map((entry) => ({
-        heading: entry.qualification,
+        heading: entry.qualification.trim(),
         meta: joinPresent(entry.institution, dateRange(entry.startDate, entry.endDate)),
         body: entry.description,
       })),
@@ -47,20 +47,20 @@ export function getClassicCvSections(document: CVDocument): ClassicCvSection[] {
   if (content.skills.length) {
     sections.push({
       title: "Ferdigheter",
-      entries: [{ body: content.skills.map((skill) => joinPresent(skill.name, skill.level)).join(" · ") }],
+      entries: [{ body: content.skills.map((skill) => joinPresent(skill.name, skill.level)).filter(Boolean).join(" · ") }],
     });
   }
   if (content.languages.length) {
     sections.push({
       title: "Språk",
-      entries: [{ body: content.languages.map((language) => joinPresent(language.name, language.proficiency)).join(" · ") }],
+      entries: [{ body: content.languages.map((language) => joinPresent(language.name, language.proficiency)).filter(Boolean).join(" · ") }],
     });
   }
   if (content.certificates.length) {
     sections.push({
       title: "Sertifikater",
       entries: content.certificates.map((certificate) => ({
-        heading: certificate.name,
+        heading: certificate.name.trim(),
         meta: joinPresent(certificate.issuer, certificate.date),
       })),
     });
@@ -69,7 +69,7 @@ export function getClassicCvSections(document: CVDocument): ClassicCvSection[] {
     sections.push({
       title: "Kurs",
       entries: content.courses.map((course) => ({
-        heading: course.name,
+        heading: course.name.trim(),
         meta: joinPresent(course.provider, course.date),
       })),
     });
