@@ -68,6 +68,10 @@ oppfølging av prosjekteier.
 - **Ferdig når:** en PDF kan lastes ned og åpnes fra deployet miljø. Krever
   tilgang til hosting for å verifisere; ikke erklær deploytesten bestått uten
   faktisk kontroll.
+- Foreløpig valg: nettleserens innebygde utskrift til PDF på `/pdf-demo`.
+  Ingen server-renderer eller Vercel-funksjonsressurser brukes. Lokale
+  tester/build er ikke deploybevis; kontroller en Vercel-preview og den
+  resulterende PDF-en manuelt når hostingtilgang er tilgjengelig.
 
 ### 2. Manuell CV og PDF
 
