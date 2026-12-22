@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { type CVDocument } from "@/lib/cv-document";
-import { newDocument, steps, validateStep } from "@/lib/guided-cv";
+import { getSummarySections, newDocument, steps, validateStep } from "@/lib/guided-cv";
 
 type Content = CVDocument["content"];
 type Collection = "experience" | "education" | "skills" | "languages" | "certificates" | "courses";
@@ -44,7 +44,7 @@ export default function NewCvPage() {
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [photoError, setPhotoError] = useState("");
-  const [complete, setComplete] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const photo = document.content.personalDetails?.photo;
 
@@ -116,7 +116,7 @@ export default function NewCvPage() {
   function moveTo(next: number) {
     setErrors({});
     setStep(next);
-    setComplete(false);
+    setReviewing(false);
     requestAnimationFrame(() => heading.current?.focus());
   }
 
@@ -127,12 +127,13 @@ export default function NewCvPage() {
     if (Object.keys(nextErrors).length || (step === 1 && photoError)) return;
     if (step < steps.length - 1) moveTo(step + 1);
     else {
-      setComplete(true);
+      setReviewing(true);
       requestAnimationFrame(() => heading.current?.focus());
     }
   }
 
   const personal = document.content.personalDetails ?? {};
+  const summarySections = getSummarySections(document);
   const setPersonal = (key: keyof NonNullable<Content["personalDetails"]>, value: string | undefined) =>
     setContent("personalDetails", { ...personal, [key]: value });
 
@@ -144,19 +145,39 @@ export default function NewCvPage() {
       <p>Fyll inn det du ønsker å ha med. Du kan gå tilbake og endre underveis.</p>
       <p>Opplysningene ligger bare i minnet i denne nettleserfanen og forsvinner når du forlater eller laster siden på nytt.</p>
       <nav aria-label="Fremdrift">
-        <p>Steg {step + 1} av {steps.length}</p>
-        <progress value={step + 1} max={steps.length} aria-label="Fremdrift i skjemaet" />
+        <p>Steg {reviewing ? steps.length + 1 : step + 1} av {steps.length + 1}</p>
+        <progress value={reviewing ? steps.length + 1 : step + 1} max={steps.length + 1} aria-label="Fremdrift i skjemaet" />
         <ol className="cv-progress">
-          {steps.map((label, index) => <li key={label} aria-current={index === step ? "step" : undefined}>{label}</li>)}
+          {steps.map((label, index) => <li key={label} aria-current={index === step && !reviewing ? "step" : undefined}>{label}</li>)}
+          <li aria-current={reviewing ? "step" : undefined}>Oppsummering</li>
         </ol>
       </nav>
       <form className="cv-form" onSubmit={submit} noValidate>
-        <h2 tabIndex={-1} ref={heading}>{complete ? "Skjemaet er fullført" : steps[step]}</h2>
-        {complete ? (
-          <div role="status">
-            <p>Alle stegene er validert. Du kan gå tilbake og endre opplysningene dine.</p>
-            <p>Oppsummering og eksport kommer senere. Opplysningene forsvinner når du forlater eller laster siden på nytt.</p>
-          </div>
+        <h2 tabIndex={-1} ref={heading}>{reviewing ? "Se gjennom opplysningene" : steps[step]}</h2>
+        {reviewing ? (
+          <section className="cv-summary" aria-label="Oppsummering av CV-opplysninger">
+            <p>Kontroller opplysningene. Du kan gå tilbake og rette dem i hvert steg.</p>
+            {summarySections.map((section) => (
+              <section className="cv-summary-section" key={section.title}>
+                <div className="cv-summary-heading">
+                  <h3>{section.title}</h3>
+                  <button type="button" className="cv-secondary" onClick={() => moveTo(section.step)}>
+                    Endre {section.title.toLowerCase()}
+                  </button>
+                </div>
+                {section.fields.length ? (
+                  <dl>
+                    {section.fields.map(({ label, value }, index) => (
+                      <div key={`${label}-${index}`}>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : <p>Ingen opplysninger fylt inn.</p>}
+              </section>
+            ))}
+          </section>
         ) : (
           <>
             <p>Felter merket med * er obligatoriske når du legger til en oppføring. Andre felter er valgfrie.</p>
@@ -197,8 +218,8 @@ export default function NewCvPage() {
           </>
         )}
         <div className="cv-actions">
-          {(step > 0 || complete) && <button type="button" className="cv-secondary" onClick={() => moveTo(complete ? step : step - 1)}>Tilbake</button>}
-          {!complete && <button type="submit" className="cv-primary">{step === steps.length - 1 ? "Fullfør skjema" : "Neste steg"}</button>}
+          {(step > 0 || reviewing) && <button type="button" className="cv-secondary" onClick={() => moveTo(reviewing ? step : step - 1)}>Tilbake</button>}
+          {!reviewing && <button type="submit" className="cv-primary">{step === steps.length - 1 ? "Se oppsummering" : "Neste steg"}</button>}
         </div>
       </form>
     </main>
