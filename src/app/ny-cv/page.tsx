@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { type CVDocument } from "@/lib/cv-document";
 import { getSummarySections, newDocument, steps, validateStep } from "@/lib/guided-cv";
+import { CvPreview } from "./cv-preview";
 
 type Content = CVDocument["content"];
 type Collection = "experience" | "education" | "skills" | "languages" | "certificates" | "courses";
@@ -138,7 +139,7 @@ export default function NewCvPage() {
     setContent("personalDetails", { ...personal, [key]: value });
 
   return (
-    <main className="cv-shell">
+    <main className="cv-shell cv-builder-shell">
       <Link className="back-link focus-ring" href="/">← Til forsiden</Link>
       <p className="eyebrow">Lag ny CV</p>
       <h1>Fortell om deg selv</h1>
@@ -152,76 +153,81 @@ export default function NewCvPage() {
           <li aria-current={reviewing ? "step" : undefined}>Oppsummering</li>
         </ol>
       </nav>
-      <form className="cv-form" onSubmit={submit} noValidate>
-        <h2 tabIndex={-1} ref={heading}>{reviewing ? "Se gjennom opplysningene" : steps[step]}</h2>
-        {reviewing ? (
-          <section className="cv-summary" aria-label="Oppsummering av CV-opplysninger">
-            <p>Kontroller opplysningene. Du kan gå tilbake og rette dem i hvert steg.</p>
-            {summarySections.map((section) => (
-              <section className="cv-summary-section" key={section.title}>
-                <div className="cv-summary-heading">
-                  <h3>{section.title}</h3>
-                  <button type="button" className="cv-secondary" onClick={() => moveTo(section.step)}>
-                    Endre {section.title.toLowerCase()}
-                  </button>
-                </div>
-                {section.fields.length ? (
-                  <dl>
-                    {section.fields.map(({ label, value }, index) => (
-                      <div key={`${label}-${index}`}>
-                        <dt>{label}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : <p>Ingen opplysninger fylt inn.</p>}
-              </section>
-            ))}
-          </section>
-        ) : (
-          <>
-            <p>Felter merket med * er obligatoriske når du legger til en oppføring. Andre felter er valgfrie.</p>
-            {(Object.keys(errors).length > 0 || photoError) && <p className="cv-error" role="alert">Kontroller feltene som er markert nedenfor.</p>}
-            {step === 0 && <>
-              {field("targetRole", "Hvilken rolle ønsker du deg?", document.content.targetRole, (value) => setContent("targetRole", value))}
-              {field("jobPosting", "Stillingsannonse", document.content.jobPosting, (value) => setContent("jobPosting", value), { multiline: true })}
-            </>}
-            {step === 1 && <>
-              {field("personalDetails.fullName", "Navn", personal.fullName, (value) => setPersonal("fullName", value))}
-              {field("personalDetails.email", "E-post", personal.email, (value) => setPersonal("email", value), { type: "email" })}
-              {field("personalDetails.phone", "Telefon", personal.phone, (value) => setPersonal("phone", value), { type: "tel" })}
-              {field("personalDetails.location", "Bosted", personal.location, (value) => setPersonal("location", value))}
-              <div className="cv-field">
-                <label htmlFor="photo">Bilde (valgfritt)</label>
-                <p id="photo-help">Du trenger ikke bilde i CV-en. Velg eventuelt en bildefil på høyst 5 MB.</p>
-                <input id="photo" type="file" accept="image/*" aria-describedby={photoError ? "photo-help photo-error" : "photo-help"} aria-invalid={!!photoError} onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (!file) return;
-                  if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
-                    setPhotoError("Velg en bildefil på høyst 5 MB.");
+      <div className="cv-workspace">
+        <form className="cv-form" onSubmit={submit} noValidate>
+          <h2 tabIndex={-1} ref={heading}>{reviewing ? "Se gjennom opplysningene" : steps[step]}</h2>
+          {reviewing ? (
+            <section className="cv-summary" aria-label="Oppsummering av CV-opplysninger">
+              <p>Kontroller opplysningene. Du kan gå tilbake og rette dem i hvert steg.</p>
+              {summarySections.map((section) => (
+                <section className="cv-summary-section" key={section.title}>
+                  <div className="cv-summary-heading">
+                    <h3>{section.title}</h3>
+                    <button type="button" className="cv-secondary" onClick={() => moveTo(section.step)}>
+                      Endre {section.title.toLowerCase()}
+                    </button>
+                  </div>
+                  {section.fields.length ? (
+                    <dl>
+                      {section.fields.map(({ label, value }, index) => (
+                        <div key={`${label}-${index}`}>
+                          <dt>{label}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : <p>Ingen opplysninger fylt inn.</p>}
+                </section>
+              ))}
+            </section>
+          ) : (
+            <>
+              <p>Felter merket med * er obligatoriske når du legger til en oppføring. Andre felter er valgfrie.</p>
+              {(Object.keys(errors).length > 0 || photoError) && <p className="cv-error" role="alert">Kontroller feltene som er markert nedenfor.</p>}
+              {step === 0 && <>
+                {field("targetRole", "Hvilken rolle ønsker du deg?", document.content.targetRole, (value) => setContent("targetRole", value))}
+                {field("jobPosting", "Stillingsannonse", document.content.jobPosting, (value) => setContent("jobPosting", value), { multiline: true })}
+              </>}
+              {step === 1 && <>
+                {field("personalDetails.fullName", "Navn", personal.fullName, (value) => setPersonal("fullName", value))}
+                {field("personalDetails.email", "E-post", personal.email, (value) => setPersonal("email", value), { type: "email" })}
+                {field("personalDetails.phone", "Telefon", personal.phone, (value) => setPersonal("phone", value), { type: "tel" })}
+                {field("personalDetails.location", "Bosted", personal.location, (value) => setPersonal("location", value))}
+                <div className="cv-field">
+                  <label htmlFor="photo">Bilde (valgfritt)</label>
+                  <p id="photo-help">Du trenger ikke bilde i CV-en. Velg eventuelt en bildefil på høyst 5 MB.</p>
+                  <input id="photo" type="file" accept="image/*" aria-describedby={photoError ? "photo-help photo-error" : "photo-help"} aria-invalid={!!photoError} onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+                    if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+                      setPhotoError("Velg en bildefil på høyst 5 MB.");
+                      event.target.value = "";
+                      return;
+                    }
+                    setPhotoError("");
+                    setPersonal("photo", URL.createObjectURL(file));
                     event.target.value = "";
-                    return;
-                  }
-                  setPhotoError("");
-                  setPersonal("photo", URL.createObjectURL(file));
-                  event.target.value = "";
-                }} />
-                {photoError && <span className="cv-error" id="photo-error">{photoError}</span>}
-                {photo && <button type="button" className="cv-secondary" onClick={() => { setPersonal("photo", undefined); setPhotoError(""); }}>Fjern valgt bilde</button>}
-                {photo && <span>Bilde er valgt.</span>}
-              </div>
-            </>}
-            {step === 2 && renderCollection("experience")}
-            {step === 3 && renderCollection("education")}
-            {step === 4 && (["skills", "languages", "certificates", "courses"] as const).map(renderCollection)}
-            {step === 5 && field("profile", "Fortell kort om deg selv", document.content.profile, (value) => setContent("profile", value), { multiline: true })}
-          </>
-        )}
-        <div className="cv-actions">
-          {(step > 0 || reviewing) && <button type="button" className="cv-secondary" onClick={() => moveTo(reviewing ? step : step - 1)}>Tilbake</button>}
-          {!reviewing && <button type="submit" className="cv-primary">{step === steps.length - 1 ? "Se oppsummering" : "Neste steg"}</button>}
-        </div>
-      </form>
+                  }} />
+                  {photoError && <span className="cv-error" id="photo-error">{photoError}</span>}
+                  {photo && <button type="button" className="cv-secondary" onClick={() => { setPersonal("photo", undefined); setPhotoError(""); }}>Fjern valgt bilde</button>}
+                  {photo && <span>Bilde er valgt.</span>}
+                </div>
+              </>}
+              {step === 2 && renderCollection("experience")}
+              {step === 3 && renderCollection("education")}
+              {step === 4 && (["skills", "languages", "certificates", "courses"] as const).map(renderCollection)}
+              {step === 5 && field("profile", "Fortell kort om deg selv", document.content.profile, (value) => setContent("profile", value), { multiline: true })}
+            </>
+          )}
+          {reviewing && <p>Velg «Lagre som PDF» i utskriftsdialogen. Slå på topp- og bunntekst hvis du ønsker sidetall.</p>}
+          <div className="cv-actions">
+            {(step > 0 || reviewing) && <button type="button" className="cv-secondary" onClick={() => moveTo(reviewing ? step : step - 1)}>Tilbake</button>}
+            {!reviewing && <button type="submit" className="cv-primary">{step === steps.length - 1 ? "Se oppsummering" : "Neste steg"}</button>}
+            {reviewing && <button type="button" className="cv-primary" onClick={() => window.print()}>Skriv ut / lagre som PDF</button>}
+          </div>
+        </form>
+        <CvPreview document={document} />
+      </div>
     </main>
   );
 }

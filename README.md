@@ -50,8 +50,9 @@ lokalt i en ikke-innsjekket `.env.local`-fil.
 
 ## PDF-eksportbevis
 
-Åpne `/pdf-demo` lokalt eller på en Vercel-preview, og velg «Skriv ut / lagre
-som PDF». Velg «Lagre som PDF» i nettleserens utskriftsdialog. Siden bruker
+På `/pdf-demo` kan du kontrollere utskriftsoppsettet med syntetiske testdata.
+Velg «Skriv ut / lagre som PDF» og deretter «Lagre som PDF» i nettleserens
+utskriftsdialog. Siden bruker
 nettleserens innebygde utskrift i stedet for en server-renderer: eksporten
 krever ingen API-rute, PDF-pakke eller Vercel-funksjonsressurser. PDF-en
 genereres på brukerens enhet, og resultatet avhenger av nettleserens
@@ -67,12 +68,22 @@ og PDF-en der må åpnes og kontrolleres for norske tegn og sideskift før
 deploytesten kan regnes som bestått. Ingen slik Vercel-kontroll er utført
 ennå.
 
+I «Lag ny CV» oppdateres den klassiske énkolonne-forhåndsvisningen mens du
+fyller ut skjemaet. Gå til oppsummeringen og velg «Skriv ut / lagre som PDF»;
+slå på topp- og bunntekst i nettleserens utskriftsdialog hvis du ønsker
+sidetall. For kontroller av lange CV-er, marger, linjeskift og norske tegn,
+prøv en flersidig CV og åpne den lagrede PDF-en. Dette bruker fortsatt
+nettleserens lokale utskrift, uten servergenerert PDF. Lokal verifisering
+bekrefter funksjonalitet og bygg, men CV-flyten og PDF-en må fremdeles
+kontrolleres manuelt i en Vercel-preview før deploymiljøet er bekreftet.
+
 ## Verifisering
 
 `npm test`, `npm run typecheck`, `npm run lint` og `npm run build` kontrollerer
 prosjektet lokalt. I «Lag ny CV» kan du fylle ut og validere alle seks steg,
 legge til flere jobber og utdanninger og gå tilbake uten å miste data.
-Opplysningene holdes i nettleserens minne og forsvinner ved navigasjon bort
-eller omlasting. Oppsummering og eksport kommer senere. «Forbedre CV-en jeg
-allerede har» viser fortsatt en introduksjon. En faktisk Vercel-deploy må
-verifiseres etter at repoet er koblet til en Vercel-konto.
+forhåndsvise CV-en mens du fyller ut, kontrollere oppsummeringen og skrive ut
+eller lagre som PDF. Opplysningene holdes i nettleserens minne og forsvinner
+ved navigasjon bort eller omlasting. «Forbedre CV-en jeg allerede har» viser
+fortsatt en introduksjon. En faktisk Vercel-deploy må verifiseres etter at
+repoet er koblet til en Vercel-konto.
