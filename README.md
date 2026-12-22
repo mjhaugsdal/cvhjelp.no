@@ -20,6 +20,15 @@ npm run lint
 npm run build
 ```
 
+## Deploy til GitHub Pages
+
+Velg **Settings → Pages → Build and deployment → Source → GitHub Actions** i
+repoet. Workflowen bygger og publiserer automatisk ved push til `main`, og kan
+også startes manuelt fra Actions. Nettstedets basebane hentes fra Pages, slik at
+både prosjektadressen og et eventuelt konfigurert eget domene støttes. Etter
+første deploy, åpne adressen i workflowen og kontroller navigasjon og direkte
+lenker. Pages-deployen er ikke verifisert før dette er gjort.
+
 ## Deploy til Vercel
 
 1. Importer GitHub-repoet `mjhaugsdal/cvhjelp.no` fra [Vercel](https://vercel.com/new).
