@@ -677,6 +677,47 @@ a {
   margin: 1.5rem 0;
 }
 
+.cv-summary-section {
+  margin: 1.5rem 0;
+  border-top: 1px solid #dfe4dc;
+  padding-top: 1rem;
+}
+
+.cv-summary-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cv-summary-heading h3 {
+  margin: 0;
+}
+
+.cv-summary-section dl {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cv-summary-section dl > div {
+  min-width: 0;
+}
+
+.cv-summary-section dt {
+  font-weight: 700;
+}
+
+.cv-summary-section dd {
+  margin: 0.2rem 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.cv-summary-section > p {
+  color: var(--muted);
+}
+
 .cv-entry {
   min-width: 0;
   margin: 1rem 0;
