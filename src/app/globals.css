@@ -563,6 +563,95 @@ a {
   line-height: 1.75;
 }
 
+.pdf-demo-shell {
+  min-height: 100vh;
+  padding: 2rem 1rem 4rem;
+}
+
+.pdf-demo-toolbar {
+  width: min(210mm, 100%);
+  margin: 0 auto 1rem;
+}
+
+.pdf-demo-toolbar .back-link {
+  display: inline-block;
+  margin: 0 1rem 0 0;
+}
+
+.pdf-demo-toolbar p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.pdf-demo-button {
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--green);
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+}
+
+.pdf-demo-document {
+  width: min(210mm, 100%);
+  min-height: 297mm;
+  margin: 0 auto;
+  background: white;
+  box-shadow: 0 8px 36px rgb(32 53 47 / 10%);
+  padding: 18mm;
+  color: #20352f;
+  font-size: 10.5pt;
+  line-height: 1.5;
+}
+
+.pdf-demo-header {
+  border-bottom: 2px solid #245c48;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+}
+
+.pdf-demo-header h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+.pdf-demo-header p,
+.pdf-demo-section p {
+  margin: 0.25rem 0 0;
+}
+
+.pdf-demo-section {
+  margin-top: 1.35rem;
+}
+
+.pdf-demo-section h2 {
+  margin: 0 0 0.55rem;
+  color: #245c48;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  break-after: avoid;
+}
+
+.pdf-demo-entry {
+  margin-top: 0.8rem;
+  break-inside: avoid;
+}
+
+.pdf-demo-entry h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.pdf-demo-meta {
+  color: #61706a;
+  font-size: 0.9rem;
+}
+
 @media (max-width: 760px) {
   .header-inner,
   .footer-inner {
@@ -642,6 +731,11 @@ a {
     max-width: 170px;
     text-align: right;
   }
+
+  .pdf-demo-document {
+    min-height: 0;
+    padding: 1.25rem;
+  }
 }
 
 @media (max-width: 390px) {
@@ -670,6 +764,42 @@ a {
 
   .action-description {
     font-size: 0.76rem;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+
+  .pdf-demo-shell {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .pdf-demo-toolbar {
+    display: none;
+  }
+
+  .pdf-demo-document {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .pdf-demo-section {
+    break-inside: auto;
+  }
+
+  .pdf-demo-entry {
+    break-inside: avoid;
   }
 }
 

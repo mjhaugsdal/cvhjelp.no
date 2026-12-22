@@ -39,6 +39,25 @@ repoet eller i klienteksponerte `NEXT_PUBLIC_`-variabler. Hvis senere funksjoner
 krever API-nøkler, legg dem kun inn som server-side miljøvariabler i Vercel og
 lokalt i en ikke-innsjekket `.env.local`-fil.
 
+## PDF-eksportbevis
+
+Åpne `/pdf-demo` lokalt eller på en Vercel-preview, og velg «Skriv ut / lagre
+som PDF». Velg «Lagre som PDF» i nettleserens utskriftsdialog. Siden bruker
+nettleserens innebygde utskrift i stedet for en server-renderer: eksporten
+krever ingen API-rute, PDF-pakke eller Vercel-funksjonsressurser. PDF-en
+genereres på brukerens enhet, og resultatet avhenger av nettleserens
+utskriftsfunksjon og tilgjengelige skrifter. A4-format og sideskiftregler
+hindrer så langt nettleseren tillater det at hver arbeidserfaring deles over
+to sider; lange oppføringer kan fortsatt deles. Norske tegn vises med
+nettleserens valgte skrifttype.
+
+Lokale tester og bygg kontrollerer siden og de syntetiske dataene. En lokal
+headless Chromium-utskrift genererte en gyldig PDF med to sider, slik at
+sideskiftet faktisk blir brukt. Vercel-previewen må fortsatt åpnes manuelt,
+og PDF-en der må åpnes og kontrolleres for norske tegn og sideskift før
+deploytesten kan regnes som bestått. Ingen slik Vercel-kontroll er utført
+ennå.
+
 ## Verifisering
 
 `npm test`, `npm run lint` og `npm run build` kjøres lokalt. Kontroller også

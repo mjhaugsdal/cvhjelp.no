@@ -21,4 +21,5 @@ test("the two homepage choices have distinct, implemented destinations", async (
       access(new URL(`../src/app${href}/page.tsx`, import.meta.url)),
     ),
   );
+  await access(new URL("../src/app/pdf-demo/page.tsx", import.meta.url));
 });
