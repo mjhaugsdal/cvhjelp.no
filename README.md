@@ -1,7 +1,7 @@
 # cvhjelp.no
 
-En norsk Next.js-app for å komme i gang med CV-en. Første versjon inneholder
-en responsiv forside og introduksjonssider for de to planlagte arbeidsflytene.
+En norsk Next.js-app for å komme i gang med CV-en. Appen inneholder en
+responsiv forside og et veiledet skjema for å lage en ny CV.
 
 ## Lokal utvikling
 
@@ -60,7 +60,10 @@ ennå.
 
 ## Verifisering
 
-`npm test`, `npm run lint` og `npm run build` kjøres lokalt. Kontroller også
-begge inngangene ved å åpne dem fra forsiden; de viser foreløpig en tydelig
-introduksjon, siden CV-arbeidsflytene kommer i senere milepæler. En faktisk
-Vercel-deploy må verifiseres etter at repoet er koblet til en Vercel-konto.
+`npm test`, `npm run typecheck`, `npm run lint` og `npm run build` kontrollerer
+prosjektet lokalt. I «Lag ny CV» kan du fylle ut og validere alle seks steg,
+legge til flere jobber og utdanninger og gå tilbake uten å miste data.
+Opplysningene holdes i nettleserens minne og forsvinner ved navigasjon bort
+eller omlasting. Oppsummering og eksport kommer senere. «Forbedre CV-en jeg
+allerede har» viser fortsatt en introduksjon. En faktisk Vercel-deploy må
+verifiseres etter at repoet er koblet til en Vercel-konto.
