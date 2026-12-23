@@ -27,7 +27,7 @@ export function getTemplateRecommendation(document: CVDocument): {
     };
   }
 
-  if (/teknisk|fagarbeid|bygg|industri|håndverk|handverk|ingeniør|ingenior|elektrik|rørleg|mekanik|sveiser|snekker|it\b/.test(roleAndCategory)
+  if (/teknisk|fagarbeid|bygg|industri|håndverk|handverk|ingeniør|ingenior|elektrik|rørleg|mekanik|sveiser|snekker|\bit\b/.test(roleAndCategory)
     || content.personalDetails?.photo
     || content.skills.length >= 4) {
     return {

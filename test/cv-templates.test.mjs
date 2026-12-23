@@ -5,6 +5,16 @@ import { getClassicCvSections } from "../src/lib/classic-cv.ts";
 import { cvTemplates, getTemplateRecommendation } from "../src/lib/cv-templates.ts";
 import { newDocument } from "../src/lib/guided-cv.ts";
 
+test("IT recommendations match whole words, not unrelated roles", () => {
+  const document = newDocument();
+  for (const role of ["Servitør", "Credit analyst"]) {
+    document.content.targetRole = role;
+    assert.equal(getTemplateRecommendation(document).templateId, "classic");
+  }
+  document.content.targetRole = "IT-konsulent";
+  assert.equal(getTemplateRecommendation(document).templateId, "modern");
+});
+
 test("three selectable templates share the document content and recommend by role", async () => {
   assert.deepEqual(cvTemplates.map(({ id }) => id), ["classic", "modern", "academic"]);
 
