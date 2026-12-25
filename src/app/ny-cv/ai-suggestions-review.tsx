@@ -173,6 +173,12 @@ export function AISuggestionsReview({
             />
           </label>
           <p>{proposal.reason}</p>
+          {proposal.evidence.length > 0 && (
+            <div className="ai-proposal-original">
+              <h5>Oppgitte fakta som grunnlag</h5>
+              <ul>{proposal.evidence.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+            </div>
+          )}
           {proposal.questions.length > 0 && (
             <div>
               <h5>Spørsmål om manglende informasjon</h5>
@@ -190,6 +196,9 @@ export function AISuggestionsReview({
               <button type="button" className="cv-secondary" onClick={() => undo(proposal)}>Angre</button>
             ) : (
               <button type="button" className="cv-secondary" onClick={() => keepOriginal(proposal)}>Behold originalen</button>
+            )}
+            {proposal.status === "pending" && proposal.draft !== proposal.generatedText && (
+              <button type="button" className="cv-secondary" onClick={() => undo(proposal)}>Angre redigering</button>
             )}
             {proposal.status === "kept" && (
               <button type="button" className="cv-secondary" onClick={() => undo(proposal)}>Angre</button>

@@ -18,11 +18,11 @@ export function createAISuggestionsInput(
     targetRole: optionalText(content.targetRole),
     occupationCategory: optionalText(content.occupationCategory),
     profile: optionalText(content.profile),
-    experience: content.experience.flatMap(({ role, description }) => {
+    experience: content.experience.flatMap(({ role, description }, index) => {
       const cleanRole = optionalText(role);
       const cleanDescription = optionalText(description);
       return cleanRole && cleanDescription
-        ? [{ role: cleanRole, description: cleanDescription }]
+        ? [{ index, role: cleanRole, description: cleanDescription }]
         : [];
     }),
     skills: content.skills.map(({ name }) => name.trim()).filter(Boolean),

@@ -5,6 +5,7 @@ const identifierFreeText = z.string().refine((value) => !directIdentifier.test(v
 
 const experienceInputSchema = z
   .object({
+    index: z.number().int().min(0).max(7),
     role: z.string().trim().min(1).max(120).pipe(identifierFreeText),
     description: z.string().trim().min(1).max(800).pipe(identifierFreeText),
   })
@@ -43,6 +44,23 @@ export const AISuggestionsInputSchema = z
         message: "An index is only valid for an experience suggestion.",
       });
     }
+    if (
+      input.focus?.section === "experience"
+      && !input.experience.some(({ index }) => index === input.focus?.index)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["focus", "index"],
+        message: "The focused experience must be included in the input.",
+      });
+    }
+    if (new Set(input.experience.map(({ index }) => index)).size !== input.experience.length) {
+      context.addIssue({
+        code: "custom",
+        path: ["experience"],
+        message: "Experience indexes must be unique.",
+      });
+    }
   });
 
 export const AISuggestionsOutputSchema = z
@@ -56,6 +74,7 @@ export const AISuggestionsOutputSchema = z
             text: z.string().trim().min(1).max(1000),
             reason: z.string().trim().min(1).max(400),
             questions: z.array(z.string().trim().min(1).max(300)).max(3),
+            evidence: z.array(z.string().trim().min(1).max(400)).max(5),
           })
           .strict(),
       )
@@ -75,6 +94,13 @@ export const AISuggestionsOutputSchema = z
               code: "custom",
               path: [index, "index"],
               message: "An index is only valid for an experience suggestion.",
+            });
+          }
+          if (suggestion.section !== "tips" && suggestion.evidence.length === 0) {
+            context.addIssue({
+              code: "custom",
+              path: [index, "evidence"],
+              message: "A CV text suggestion requires supporting evidence.",
             });
           }
           const key = `${suggestion.section}:${suggestion.index ?? ""}`;
