@@ -20,19 +20,11 @@ npm run lint
 npm run build
 ```
 
-## Deploy til GitHub Pages
-
-Velg **Settings → Pages → Build and deployment → Source → GitHub Actions** i
-repoet. Workflowen bygger og publiserer automatisk ved push til `main`, og kan
-også startes manuelt fra Actions. Nettstedets basebane hentes fra Pages, slik at
-både prosjektadressen og et eventuelt konfigurert eget domene støttes. Etter
-første deploy, åpne adressen i workflowen og kontroller navigasjon og direkte
-lenker. Pages-deployen er ikke verifisert før dette er gjort.
-
 ## Deploy til Vercel
 
 1. Importer GitHub-repoet `mjhaugsdal/cvhjelp.no` fra [Vercel](https://vercel.com/new).
-2. Behold standardinnstillingene for Next.js og la Vercel bygge prosjektet.
+2. Behold standardinnstillingene for Next.js og konfigurer servervariablene
+   `ANTHROPIC_API_KEY` og `ANTHROPIC_MODEL` før Vercel bygger prosjektet.
 3. Åpne den genererte `*.vercel.app`-adressen og kontroller forsiden og begge
    valgene på mobil og desktop. Bruk en preview-deploy for midlertidig testing.
 4. Koble til produksjonsgrenen først når prosjektet er klart for det.
@@ -43,10 +35,13 @@ er derfor oppgitt som verifisert.
 
 ## Miljøvariabler
 
-Denne grunnversjonen trenger ingen miljøvariabler. Ikke legg hemmeligheter i
-repoet eller i klienteksponerte `NEXT_PUBLIC_`-variabler. Hvis senere funksjoner
-krever API-nøkler, legg dem kun inn som server-side miljøvariabler i Vercel og
-lokalt i en ikke-innsjekket `.env.local`-fil.
+AI-endepunktet krever `ANTHROPIC_API_KEY` og `ANTHROPIC_MODEL` på serveren.
+Ikke legg hemmeligheter i repoet eller i klienteksponerte `NEXT_PUBLIC_`-variabler;
+bruk server-side miljøvariabler i Vercel og lokalt en ikke-innsjekket `.env.local`.
+GitHub Pages støtter ikke API-endepunktet og brukes derfor ikke til deploy.
+Input med åpenbare e-postadresser, telefonnumre eller nettadresser avvises, men
+filteret kan ikke oppdage alle personopplysninger. Fjern identifiserende
+opplysninger før tekst sendes til AI-tjenesten.
 
 ## PDF-eksportbevis
 

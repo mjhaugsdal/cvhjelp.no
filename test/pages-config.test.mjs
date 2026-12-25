@@ -12,13 +12,13 @@ function readConfig(env) {
   return JSON.parse(output);
 }
 
-test("Pages builds export static files with the configured base path", () => {
+test("legacy Pages environment variables do not enable static export", () => {
   const config = readConfig({ GITHUB_PAGES: "true", PAGES_BASE_PATH: "/cvhjelp.no" });
-  assert.equal(config.output, "export");
-  assert.equal(config.basePath, "/cvhjelp.no");
-  assert.equal(config.trailingSlash, true);
-  assert.equal(config.cacheComponents, false);
-  assert.equal(config.partialPrefetching, false);
+  assert.equal(config.output, undefined);
+  assert.equal(config.basePath, undefined);
+  assert.equal(config.trailingSlash, undefined);
+  assert.equal(config.cacheComponents, true);
+  assert.equal(config.partialPrefetching, true);
 });
 
 test("ordinary builds retain the Next.js defaults", () => {
