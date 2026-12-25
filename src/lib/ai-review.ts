@@ -6,6 +6,38 @@ import {
 
 export type AISuggestion = AISuggestionsOutput["suggestions"][number];
 
+export type AIProposal = AISuggestion & {
+  draft: string;
+  generatedText: string;
+  status: "pending" | "kept";
+  appliedText?: string;
+};
+
+export function proposalKey(suggestion: AISuggestion) {
+  return `${suggestion.section}:${suggestion.index ?? ""}`;
+}
+
+export function mergeAIProposals(
+  current: AIProposal[],
+  suggestions: AISuggestion[],
+  focused: boolean,
+): AIProposal[] {
+  const updated = suggestions.map((suggestion) => {
+    const previous = current.find((item) => proposalKey(item) === proposalKey(suggestion));
+    return {
+      ...suggestion,
+      draft: suggestion.text,
+      generatedText: suggestion.text,
+      status: "pending" as const,
+      appliedText: previous?.appliedText,
+    };
+  });
+  const keys = new Set(updated.map(proposalKey));
+  return focused
+    ? current.map((item) => updated.find((proposal) => proposalKey(proposal) === proposalKey(item)) ?? item)
+    : [...updated, ...current.filter((item) => item.appliedText !== undefined && !keys.has(proposalKey(item)))];
+}
+
 const optionalText = (value: string | undefined) => value?.trim() || undefined;
 
 export function createAISuggestionsInput(
@@ -45,7 +77,7 @@ export function applyAISuggestion(
 
   if (suggestion.section === "experience") {
     const index = suggestion.index;
-    if (index === undefined || !content.experience[index]) return undefined;
+    if (index === undefined || !content.experience[index] || !suggestion.text.trim() || suggestion.text.trim().length > 800) return undefined;
     return {
       ...document,
       content: {

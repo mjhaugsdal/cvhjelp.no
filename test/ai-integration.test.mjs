@@ -23,7 +23,7 @@ const validOutput = {
   suggestions: [
     {
       section: "profile",
-      text: "Fremhev produktarbeidet.",
+      text: "Utvikler produkter.",
       reason: "Det er relevant for målrollen.",
       questions: ["Hvilken effekt hadde arbeidet?"],
       evidence: ["Forbedret en prototype."],
@@ -211,6 +211,45 @@ test("Claude rejects suggestions whose cited evidence is not in confirmed candid
     }),
     (error) => error instanceof AIRequestError && error.kind === "invalid_model_response",
   );
+});
+
+test("Claude rejects invented claims even with genuine evidence and duplicate skills", async () => {
+  for (const suggestion of [
+    { section: "experience", index: 0, text: "Forbedret en prototype og økte salget med 80 prosent.", evidence: ["Forbedret en prototype."] },
+    { section: "profile", text: "Utvikler produkter og økte salget med 80 prosent.", evidence: ["Utvikler produkter."] },
+    { section: "skills", text: "Figma\nfigma", evidence: ["Figma"] },
+  ]) {
+    await assert.rejects(
+      requestClaudeSuggestions(validInput, {
+        apiKey: "test-key",
+        model: "test-model",
+        fetchImpl: async () => providerResponse(JSON.stringify({
+          suggestions: [{ ...suggestion, reason: "Relevant.", questions: [] }],
+        })),
+      }),
+      (error) => error instanceof AIRequestError && error.kind === "invalid_model_response",
+    );
+  }
+});
+
+test("experience indexes are independent of the submitted count and texts fit subsequent requests", () => {
+  const input = {
+    ...validInput,
+    experience: [{ ...validInput.experience[0], index: 8 }],
+    focus: { section: "experience", index: 8 },
+  };
+  assert.equal(AISuggestionsInputSchema.safeParse(input).success, true);
+  const suggestion = {
+    section: "experience", index: 8, text: "x".repeat(800),
+    reason: "Relevant.", questions: [], evidence: ["x"],
+  };
+  assert.equal(AISuggestionsOutputSchema.safeParse({ suggestions: [suggestion] }).success, true);
+  assert.equal(AISuggestionsOutputSchema.safeParse({
+    suggestions: [{ ...suggestion, text: "x".repeat(801) }],
+  }).success, false);
+  assert.equal(AISuggestionsInputSchema.safeParse({
+    ...input, experience: [{ ...input.experience[0], description: suggestion.text }],
+  }).success, true);
 });
 
 test("direct identifiers in any input text are rejected before contacting Claude", async () => {

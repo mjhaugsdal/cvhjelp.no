@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyAISuggestion, createAISuggestionsInput, restoreAISuggestion } from "../src/lib/ai-review.ts";
+import { applyAISuggestion, createAISuggestionsInput, mergeAIProposals, restoreAISuggestion } from "../src/lib/ai-review.ts";
+import { AISuggestionsInputSchema } from "../src/lib/ai-contracts.ts";
 import { newDocument } from "../src/lib/guided-cv.ts";
 import { AIRequestError, requestClaudeSuggestions } from "../src/lib/server/claude.ts";
 
@@ -49,6 +50,46 @@ test("AI request contains only confirmed, relevant fields and omits incomplete e
   const sparseInput = createAISuggestionsInput(sparseDocument, { section: "experience", index: 1 });
   assert.deepEqual(sparseInput.experience, [{ index: 1, role: "Utvikler", description: "Bygget en prototype." }]);
   assert.equal(sparseInput.focus.index, 1);
+  sparseDocument.content.experience = [
+    ...Array.from({ length: 8 }, () => ({ id: firstId, role: "Designer", employer: "Eksempel AS" })),
+    { id: secondId, role: "Utvikler", employer: "Annet AS", description: "Bygget en prototype." },
+  ];
+  assert.equal(AISuggestionsInputSchema.safeParse(
+    createAISuggestionsInput(sparseDocument, { section: "experience", index: 8 }),
+  ).success, true);
+});
+
+test("regeneration retains applied values and omitted sections independently of drafts", () => {
+  const profile = {
+    section: "profile", text: "Original", reason: "Relevant.", questions: [], evidence: ["Original"],
+    draft: "Applied", generatedText: "Original", status: "pending", appliedText: "Applied",
+  };
+  const skills = {
+    section: "skills", text: "Figma", reason: "Relevant.", questions: [], evidence: ["Figma"],
+    draft: "Figma", generatedText: "Figma", status: "pending", appliedText: "Figma",
+  };
+  const regenerated = { ...profile, text: "New draft" };
+  const focused = mergeAIProposals([profile, skills], [regenerated], true);
+  assert.equal(focused[0].draft, "New draft");
+  assert.equal(focused[0].appliedText, "Applied");
+  assert.deepEqual(focused[1], skills);
+  const all = mergeAIProposals([profile, skills], [regenerated], false);
+  assert.equal(all[0].draft, "New draft");
+  assert.equal(all[0].appliedText, "Applied");
+  assert.deepEqual(all[1], skills);
+});
+
+test("experience drafts cannot exceed the next request limit", () => {
+  const original = documentWithConfirmedData();
+  const suggestion = {
+    section: "experience", index: 0, text: "x".repeat(800),
+    reason: "Relevant.", questions: [], evidence: ["Forbedret en prototype."],
+  };
+  const updated = applyAISuggestion(original, original, suggestion);
+  assert.ok(updated);
+  assert.equal(AISuggestionsInputSchema.safeParse(createAISuggestionsInput(updated)).success, true);
+  assert.equal(applyAISuggestion(original, original, { ...suggestion, text: "x".repeat(801) }), undefined);
+  assert.equal(applyAISuggestion(original, original, { ...suggestion, text: " " }), undefined);
 });
 
 test("synthetic suggestions keep missing outcomes as questions and reject invented skill facts", async () => {

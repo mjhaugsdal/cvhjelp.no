@@ -5,7 +5,7 @@ const identifierFreeText = z.string().refine((value) => !directIdentifier.test(v
 
 const experienceInputSchema = z
   .object({
-    index: z.number().int().min(0).max(7),
+    index: z.number().int().min(0),
     role: z.string().trim().min(1).max(120).pipe(identifierFreeText),
     description: z.string().trim().min(1).max(800).pipe(identifierFreeText),
   })
@@ -23,7 +23,7 @@ export const AISuggestionsInputSchema = z
     focus: z
       .object({
         section: z.enum(["profile", "experience", "skills", "tips"]),
-        index: z.number().int().min(0).max(7).optional(),
+        index: z.number().int().min(0).optional(),
       })
       .strict()
       .optional(),
@@ -70,7 +70,7 @@ export const AISuggestionsOutputSchema = z
         z
           .object({
             section: z.enum(["profile", "experience", "skills", "tips"]),
-            index: z.number().int().min(0).max(7).optional(),
+            index: z.number().int().min(0).optional(),
             text: z.string().trim().min(1).max(1000),
             reason: z.string().trim().min(1).max(400),
             questions: z.array(z.string().trim().min(1).max(300)).max(3),
@@ -87,6 +87,13 @@ export const AISuggestionsOutputSchema = z
               code: "custom",
               path: [index, "index"],
               message: "An experience suggestion requires an index.",
+            });
+          }
+          if (suggestion.section === "experience" && suggestion.text.length > 800) {
+            context.addIssue({
+              code: "custom",
+              path: [index, "text"],
+              message: "An experience suggestion cannot exceed 800 characters.",
             });
           }
           if (suggestion.section !== "experience" && suggestion.index !== undefined) {

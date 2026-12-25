@@ -8,20 +8,13 @@ import {
 import {
   applyAISuggestion,
   createAISuggestionsInput,
+  mergeAIProposals,
+  proposalKey,
   restoreAISuggestion,
+  type AIProposal,
   type AISuggestion,
 } from "@/lib/ai-review";
 import { type CVDocument } from "@/lib/cv-document";
-
-type Proposal = AISuggestion & {
-  draft: string;
-  generatedText: string;
-  status: "pending" | "kept" | "applied";
-};
-
-function proposalKey(suggestion: AISuggestion) {
-  return `${suggestion.section}:${suggestion.index ?? ""}`;
-}
 
 function proposalTitle(suggestion: AISuggestion) {
   if (suggestion.section === "profile") return "Profil";
@@ -52,7 +45,7 @@ export function AISuggestionsReview({
   onChange: (document: CVDocument) => void;
 }) {
   const [original] = useState(document);
-  const [proposals, setProposals] = useState<Proposal[]>([]);
+  const [proposals, setProposals] = useState<AIProposal[]>([]);
   const [loading, setLoading] = useState("");
   const [error, setError] = useState("");
 
@@ -73,24 +66,9 @@ export function AISuggestionsReview({
       if (focus) {
         if (parsed.data.suggestions.length !== 1) throw new Error();
         const regenerated = parsed.data.suggestions[0];
-        setProposals((current) => current.map((proposal) =>
-          proposalKey(proposal) === proposalKey(regenerated)
-            ? {
-                ...regenerated,
-                draft: regenerated.text,
-                generatedText: regenerated.text,
-                status: proposal.status === "applied" ? "applied" : "pending",
-              }
-            : proposal,
-        ));
-      } else {
-        setProposals(parsed.data.suggestions.map((suggestion) => ({
-          ...suggestion,
-          draft: suggestion.text,
-          generatedText: suggestion.text,
-          status: "pending",
-        })));
+        if (regenerated.section !== focus.section || regenerated.index !== focus.index) throw new Error();
       }
+      setProposals((current) => mergeAIProposals(current, parsed.data.suggestions, !!focus));
     } catch {
       setError("Kunne ikke hente forslag nå. Opplysningene dine er beholdt.");
     } finally {
@@ -98,35 +76,37 @@ export function AISuggestionsReview({
     }
   }
 
-  function apply(proposal: Proposal) {
+  function apply(proposal: AIProposal) {
     const updated = applyAISuggestion(document, original, { ...proposal, text: proposal.draft });
     if (!updated) {
-      setError("Ferdighetsforslaget kan bare prioritere ferdigheter du har oppgitt.");
+      setError(proposal.section === "experience"
+        ? "Erfaringsbeskrivelsen må inneholde mellom 1 og 800 tegn."
+        : "Ferdighetsforslaget kan bare prioritere ferdigheter du har oppgitt.");
       return;
     }
     onChange(updated);
     setError("");
     setProposals((current) => current.map((item) =>
-      proposalKey(item) === proposalKey(proposal) ? { ...item, status: "applied" } : item,
+      proposalKey(item) === proposalKey(proposal) ? { ...item, status: "pending", appliedText: proposal.draft } : item,
     ));
   }
 
-  function keepOriginal(proposal: Proposal) {
-    if (proposal.status === "applied") {
+  function keepOriginal(proposal: AIProposal) {
+    if (proposal.appliedText !== undefined) {
       onChange(restoreAISuggestion(document, original, proposal));
     }
     setProposals((current) => current.map((item) =>
-      proposalKey(item) === proposalKey(proposal) ? { ...item, status: "kept" } : item,
+      proposalKey(item) === proposalKey(proposal) ? { ...item, status: "kept", appliedText: undefined } : item,
     ));
   }
 
-  function undo(proposal: Proposal) {
-    if (proposal.status === "applied") {
+  function undo(proposal: AIProposal) {
+    if (proposal.appliedText !== undefined) {
       onChange(restoreAISuggestion(document, original, proposal));
     }
     setProposals((current) => current.map((item) =>
       proposalKey(item) === proposalKey(proposal)
-        ? { ...item, draft: item.generatedText, status: "pending" }
+        ? { ...item, draft: item.generatedText, status: "pending", appliedText: undefined }
         : item,
     ));
   }
@@ -150,23 +130,30 @@ export function AISuggestionsReview({
         <article className="ai-proposal" key={proposalKey(proposal)}>
           <div className="ai-proposal-heading">
             <h4>{proposalTitle(proposal)}</h4>
-            <span>{proposal.status === "applied" ? "Lagt inn i CV-en" : proposal.status === "kept" ? "Original beholdt" : "Ikke lagt inn"}</span>
+            <span>{proposal.appliedText !== undefined ? (proposal.appliedText === proposal.draft ? "Lagt inn i CV-en" : "Et annet forslag er lagt inn i CV-en") : proposal.status === "kept" ? "Original beholdt" : "Ikke lagt inn"}</span>
           </div>
           <div className="ai-proposal-original">
             <h5>Original</h5>
             <p>{originalText(original, proposal)}</p>
           </div>
+          {proposal.appliedText !== undefined && proposal.appliedText !== proposal.draft && (
+            <div className="ai-proposal-original">
+              <h5>Lagt inn i CV-en</h5>
+              <p>{proposal.appliedText}</p>
+            </div>
+          )}
           <label className="cv-field">
             <span>Forslag – rediger før du eventuelt bruker det</span>
             <textarea
               rows={4}
+              maxLength={proposal.section === "experience" ? 800 : undefined}
               value={proposal.draft}
               aria-label={`Rediger forslag: ${proposalTitle(proposal)}`}
               onChange={(event) => {
                 const draft = event.target.value;
                 setProposals((current) => current.map((item) =>
                   proposalKey(item) === proposalKey(proposal)
-                    ? { ...item, draft, status: item.status === "applied" ? "applied" : "pending" }
+                    ? { ...item, draft, status: "pending" }
                     : item,
                 ));
               }}
@@ -192,12 +179,12 @@ export function AISuggestionsReview({
                 Bruk forslag
               </button>
             )}
-            {proposal.status === "applied" ? (
+            {proposal.appliedText !== undefined ? (
               <button type="button" className="cv-secondary" onClick={() => undo(proposal)}>Angre</button>
             ) : (
               <button type="button" className="cv-secondary" onClick={() => keepOriginal(proposal)}>Behold originalen</button>
             )}
-            {proposal.status === "pending" && proposal.draft !== proposal.generatedText && (
+            {proposal.appliedText === undefined && proposal.status === "pending" && proposal.draft !== proposal.generatedText && (
               <button type="button" className="cv-secondary" onClick={() => undo(proposal)}>Angre redigering</button>
             )}
             {proposal.status === "kept" && (
