@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { type CVDocument } from "@/lib/cv-document";
 import { getSummarySections, newDocument, steps, validateStep } from "@/lib/guided-cv";
 import { cvTemplates, getTemplateRecommendation } from "@/lib/cv-templates";
+import { AISuggestionsReview } from "./ai-suggestions-review";
 import { CvPreview } from "./cv-preview";
 
 type Content = CVDocument["content"];
@@ -206,6 +207,7 @@ export default function NewCvPage() {
                   ) : <p>Ingen opplysninger fylt inn.</p>}
                 </section>
               ))}
+              <AISuggestionsReview document={document} onChange={setDocument} />
             </section>
           ) : (
             <>
