@@ -14,12 +14,36 @@ export const AISuggestionsInputSchema = z
   .object({
     task: z.enum(["review", "rewrite"]),
     targetRole: z.string().trim().min(1).max(120).pipe(identifierFreeText).optional(),
+    occupationCategory: z.string().trim().min(1).max(120).pipe(identifierFreeText).optional(),
     profile: z.string().trim().min(1).max(2000).pipe(identifierFreeText).optional(),
     experience: z.array(experienceInputSchema).max(8).default([]),
     skills: z.array(z.string().trim().min(1).max(80).pipe(identifierFreeText)).max(20).default([]),
     jobPosting: z.string().trim().min(1).max(6000).pipe(identifierFreeText).optional(),
+    focus: z
+      .object({
+        section: z.enum(["profile", "experience", "skills", "tips"]),
+        index: z.number().int().min(0).max(7).optional(),
+      })
+      .strict()
+      .optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((input, context) => {
+    if (input.focus?.section === "experience" && input.focus.index === undefined) {
+      context.addIssue({
+        code: "custom",
+        path: ["focus", "index"],
+        message: "An experience index is required.",
+      });
+    }
+    if (input.focus?.section !== "experience" && input.focus?.index !== undefined) {
+      context.addIssue({
+        code: "custom",
+        path: ["focus", "index"],
+        message: "An index is only valid for an experience suggestion.",
+      });
+    }
+  });
 
 export const AISuggestionsOutputSchema = z
   .object({
@@ -27,14 +51,43 @@ export const AISuggestionsOutputSchema = z
       .array(
         z
           .object({
-            section: z.enum(["profile", "experience", "skills"]),
+            section: z.enum(["profile", "experience", "skills", "tips"]),
+            index: z.number().int().min(0).max(7).optional(),
             text: z.string().trim().min(1).max(1000),
             reason: z.string().trim().min(1).max(400),
             questions: z.array(z.string().trim().min(1).max(300)).max(3),
           })
           .strict(),
       )
-      .max(8),
+      .max(11)
+      .superRefine((suggestions, context) => {
+        const keys = new Set<string>();
+        suggestions.forEach((suggestion, index) => {
+          if (suggestion.section === "experience" && suggestion.index === undefined) {
+            context.addIssue({
+              code: "custom",
+              path: [index, "index"],
+              message: "An experience suggestion requires an index.",
+            });
+          }
+          if (suggestion.section !== "experience" && suggestion.index !== undefined) {
+            context.addIssue({
+              code: "custom",
+              path: [index, "index"],
+              message: "An index is only valid for an experience suggestion.",
+            });
+          }
+          const key = `${suggestion.section}:${suggestion.index ?? ""}`;
+          if (keys.has(key)) {
+            context.addIssue({
+              code: "custom",
+              path: [index, "section"],
+              message: "Suggestion sections must be unique.",
+            });
+          }
+          keys.add(key);
+        });
+      }),
   })
   .strict();
 

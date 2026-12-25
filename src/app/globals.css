@@ -845,6 +845,71 @@ a {
   color: var(--muted);
 }
 
+.ai-review {
+  margin: 2rem 0;
+  border-top: 2px solid #dfe4dc;
+  padding-top: 1.25rem;
+}
+
+.ai-review > p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.ai-proposal {
+  margin: 1.25rem 0;
+  border: 1px solid #dfe4dc;
+  border-radius: 0.6rem;
+  background: white;
+  padding: 1rem;
+}
+
+.ai-proposal-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ai-proposal-heading h4,
+.ai-proposal-original h5,
+.ai-proposal h5 {
+  margin: 0;
+}
+
+.ai-proposal-heading span,
+.ai-proposal-original {
+  color: var(--muted);
+}
+
+.ai-proposal-original {
+  margin-top: 1rem;
+  border-left: 3px solid #dfe4dc;
+  padding-left: 0.75rem;
+}
+
+.ai-proposal-original p {
+  margin: 0.35rem 0 0;
+  white-space: pre-wrap;
+}
+
+.ai-proposal .cv-field {
+  margin: 1rem 0;
+}
+
+.ai-proposal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ai-proposal-actions button:disabled,
+.ai-review > button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .cv-entry {
   min-width: 0;
   margin: 1rem 0;
