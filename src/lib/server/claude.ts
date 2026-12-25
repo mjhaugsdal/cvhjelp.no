@@ -106,11 +106,13 @@ export async function requestClaudeSuggestions(
     let providerBody: unknown;
     try {
       providerBody = await response.json();
-    } catch {
+    } catch (error) {
       if (controller.signal.aborted) {
         throw new AIRequestError("timeout");
       }
-      throw new AIRequestError("invalid_model_response");
+      throw new AIRequestError(
+        error instanceof SyntaxError ? "invalid_model_response" : "provider",
+      );
     }
 
     const parsedResponse = claudeResponseSchema.safeParse(providerBody);

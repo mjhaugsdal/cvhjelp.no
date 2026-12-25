@@ -8,7 +8,7 @@ import {
   AIRequestError,
   requestClaudeSuggestions,
 } from "../src/lib/server/claude.ts";
-import { createAISuggestionsHandler } from "../src/app/api/ai/suggestions/route.ts";
+import { createAISuggestionsHandler } from "../src/lib/server/ai-suggestions-handler.ts";
 
 const validInput = {
   task: "review",
@@ -94,6 +94,38 @@ test("Claude request sends only contracted fields and uses a bounded no-store re
   assert.equal(capturedOptions.body.includes("test-key"), false);
 });
 
+test("direct identifiers in any input text are rejected before contacting Claude", async () => {
+  const inputs = [
+    { profile: "Kontakt: private@example.test" },
+    { targetRole: "Ring +47 123 45 678" },
+    { experience: [{ role: "Designer", description: "Se https://example.test/profile" }] },
+    { experience: [{ role: "private@example.test", description: "Design" }] },
+    { skills: ["www.example.test/profile"] },
+    { jobPosting: "Se linkedin.com/in/synthetic" },
+    { profile: "Fødselsnummer: 12345678901" },
+  ];
+
+  for (const fields of inputs) {
+    let called = false;
+    await assert.rejects(
+      requestClaudeSuggestions({ ...validInput, ...fields }, {
+        apiKey: "test-key",
+        model: "test-model",
+        fetchImpl: async () => {
+          called = true;
+          return providerResponse(JSON.stringify(validOutput));
+        },
+      }),
+      (error) => error instanceof AIRequestError && error.kind === "validation",
+    );
+    assert.equal(called, false);
+  }
+  assert.equal(
+    AISuggestionsInputSchema.safeParse({ ...validInput, profile: "Designer 2020-2024." }).success,
+    true,
+  );
+});
+
 test("Claude integration distinguishes timeout, provider, and invalid model responses", async () => {
   await assert.rejects(
     requestClaudeSuggestions(validInput, {
@@ -127,6 +159,35 @@ test("Claude integration distinguishes timeout, provider, and invalid model resp
       error instanceof AIRequestError &&
       error.kind === "invalid_model_response",
   );
+
+  for (const [body, expected] of [
+    [() => { throw new SyntaxError("invalid JSON"); }, "invalid_model_response"],
+    [() => { throw new TypeError("connection lost"); }, "provider"],
+  ]) {
+    await assert.rejects(
+      requestClaudeSuggestions(validInput, {
+        apiKey: "test-key",
+        model: "test-model",
+        fetchImpl: async () => ({ ok: true, json: body }),
+      }),
+      (error) => error instanceof AIRequestError && error.kind === expected,
+    );
+  }
+
+  await assert.rejects(
+    requestClaudeSuggestions(validInput, {
+      apiKey: "test-key",
+      model: "test-model",
+      timeoutMs: 1,
+      fetchImpl: async (_url, { signal }) => ({
+        ok: true,
+        json: () => new Promise((_, reject) => {
+          signal.addEventListener("abort", () => reject(new TypeError("aborted")));
+        }),
+      }),
+    }),
+    (error) => error instanceof AIRequestError && error.kind === "timeout",
+  );
 });
 
 test("route rejects invalid input and returns generic no-store errors", async () => {
@@ -146,6 +207,15 @@ test("route rejects invalid input and returns generic no-store errors", async ()
   assert.equal(invalidResponse.status, 400);
   assert.equal(invalidResponse.headers.get("cache-control"), "no-store");
   assert.deepEqual(await invalidResponse.json(), { error: "Invalid request" });
+  assert.equal(providerCalled, false);
+
+  const identifierResponse = await handler(
+    new Request("https://example.test/api/ai/suggestions", {
+      method: "POST",
+      body: JSON.stringify({ ...validInput, profile: "private@example.test" }),
+    }),
+  );
+  assert.equal(identifierResponse.status, 400);
   assert.equal(providerCalled, false);
 
   const modelErrorResponse = await handler(
