@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  AISuggestionsInputSchema,
   AISuggestionsOutputSchema,
   type AISuggestionsInput,
 } from "@/lib/ai-contracts";
@@ -40,9 +41,11 @@ function originalText(document: CVDocument, suggestion: AISuggestion) {
 export function AISuggestionsReview({
   document,
   onChange,
+  task = "rewrite",
 }: {
   document: CVDocument;
   onChange: (document: CVDocument) => void;
+  task?: AISuggestionsInput["task"];
 }) {
   const [original] = useState(document);
   const [proposals, setProposals] = useState<AIProposal[]>([]);
@@ -54,10 +57,15 @@ export function AISuggestionsReview({
     setLoading(requestKey);
     setError("");
     try {
+      const input = createAISuggestionsInput(document, focus, task);
+      if (!AISuggestionsInputSchema.safeParse(input).success) {
+        setError("Kontroller opplysningene før du ber om AI-forslag. Fjern kontaktopplysninger og nettadresser fra tekstfeltene, og kort ned lange tekster eller for mange erfaringer og ferdigheter.");
+        return;
+      }
       const response = await fetch("/api/ai/suggestions", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(createAISuggestionsInput(document, focus)),
+        body: JSON.stringify(input),
         cache: "no-store",
       });
       if (!response.ok) throw new Error();
@@ -122,7 +130,7 @@ export function AISuggestionsReview({
           disabled={!!loading}
           onClick={() => void requestSuggestions()}
         >
-          {loading === "all" ? "Henter forslag…" : "Lag AI-forslag"}
+          {loading === "all" ? "Henter forslag…" : task === "review" ? "Hent tilbakemelding" : "Lag AI-forslag"}
         </button>
       )}
       {error && <p className="cv-error" role="alert">{error}</p>}

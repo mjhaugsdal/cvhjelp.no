@@ -43,10 +43,11 @@ const optionalText = (value: string | undefined) => value?.trim() || undefined;
 export function createAISuggestionsInput(
   document: CVDocument,
   focus?: AISuggestionsInput["focus"],
+  task: AISuggestionsInput["task"] = "rewrite",
 ): AISuggestionsInput {
   const { content } = document;
   return {
-    task: "rewrite",
+    task,
     targetRole: optionalText(content.targetRole),
     occupationCategory: optionalText(content.occupationCategory),
     profile: optionalText(content.profile),
