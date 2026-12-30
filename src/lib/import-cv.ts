@@ -19,7 +19,8 @@ export function normalizeImportedCv(text: string) {
   };
   let section: Section | undefined;
   for (const line of text.replace(/\r\n?/g, "\n").split("\n")) {
-    const heading = headings[line.trim().replace(/:$/, "").toLocaleLowerCase()];
+    const key = line.trim().replace(/:$/, "").toLocaleLowerCase();
+    const heading = Object.hasOwn(headings, key) ? headings[key] : undefined;
     if (heading) {
       section = heading;
     } else if (section) {
@@ -44,6 +45,7 @@ export function normalizeImportedCv(text: string) {
   document.content.skills = sections.skills
     .map((line) => line.replace(/^\s*[•*]\s*/, "").trim())
     .filter(Boolean)
+    .slice(0, 20)
     .map((name) => ({ id: crypto.randomUUID(), name }));
   return document;
 }

@@ -38,8 +38,14 @@ test("corrected import is a valid editable document and review uses only relevan
 });
 
 test("unknown layouts are not guessed or silently made into personal facts", () => {
-  const document = normalizeImportedCv("Ada Nordmann\nEksempel AS\nDesigner");
+  const document = normalizeImportedCv("Ada Nordmann\nconstructor\nEksempel AS\nDesigner");
   assert.equal(document.content.profile, undefined);
   assert.deepEqual(document.content.experience, []);
   assert.deepEqual(document.content.skills, []);
+});
+
+test("limits automatically created skills while keeping unusual text as data", () => {
+  const document = normalizeImportedCv(`Ferdigheter\nconstructor\n${Array.from({ length: 30 }, (_, index) => `Ferdighet ${index}`).join("\n")}`);
+  assert.equal(document.content.skills.length, 20);
+  assert.equal(document.content.skills[0].name, "constructor");
 });

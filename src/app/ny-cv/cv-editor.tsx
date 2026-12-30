@@ -154,7 +154,7 @@ export function CvEditor({ initialDocument, source }: { initialDocument?: CVDocu
         <summary>Vis opprinnelig uttrekk</summary>
         <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{source}</p>
       </details>}
-      {source && <p>Importen er et usikkert forslag, ikke en fasit. Kontroller alle felter mot kilden, fordel eventuelle samlede oppføringer og legg til informasjon som ikke ble gjenkjent. Ingen opplysninger sendes til AI før du bekrefter dem.</p>}
+      {source && <p>Importen er et usikkert forslag, ikke en fasit. Kontroller alle felter mot kilden, fordel eventuelle samlede oppføringer og legg til informasjon som ikke ble gjenkjent. Høyst 20 ferdigheter legges inn automatisk; se kilden for resten. Ingen opplysninger sendes til AI før du bekrefter dem.</p>}
       <nav aria-label="Fremdrift">
         <p>Steg {reviewing ? steps.length + 1 : step + 1} av {steps.length + 1}</p>
         <progress value={reviewing ? steps.length + 1 : step + 1} max={steps.length + 1} aria-label="Fremdrift i skjemaet" />
