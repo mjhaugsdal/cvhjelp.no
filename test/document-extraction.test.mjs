@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { deflateRawSync } from "node:zlib";
 import {
   DocumentExtractionError,
   extractDocumentText,
@@ -52,7 +53,7 @@ function crc32(data) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-function createDocx(text, { declaredDocumentSize } = {}) {
+function createDocx(text, { declaredDocumentSize, extraEntries = [], deflate = false } = {}) {
   const entries = [
     {
       name: "[Content_Types].xml",
@@ -66,36 +67,40 @@ function createDocx(text, { declaredDocumentSize } = {}) {
         `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>${text}</w:t></w:r></w:p><w:sectPr/></w:body></w:document>`,
       ),
     },
+    ...extraEntries,
   ];
   const localParts = [];
   const centralParts = [];
   let offset = 0;
-  for (const { name, data } of entries) {
+  for (const { name, data, declaredSize } of entries) {
     const nameBytes = Buffer.from(name);
     const checksum = crc32(data);
+    const compressed = deflate ? deflateRawSync(data) : data;
     const localHeader = Buffer.alloc(30);
     localHeader.writeUInt32LE(0x04034b50, 0);
     localHeader.writeUInt16LE(20, 4);
     localHeader.writeUInt32LE(checksum, 14);
-    localHeader.writeUInt32LE(data.length, 18);
+    localHeader.writeUInt16LE(deflate ? 8 : 0, 8);
+    localHeader.writeUInt32LE(compressed.length, 18);
     localHeader.writeUInt32LE(data.length, 22);
     localHeader.writeUInt16LE(nameBytes.length, 26);
-    localParts.push(localHeader, nameBytes, data);
+    localParts.push(localHeader, nameBytes, compressed);
 
     const centralHeader = Buffer.alloc(46);
     centralHeader.writeUInt32LE(0x02014b50, 0);
     centralHeader.writeUInt16LE(20, 4);
     centralHeader.writeUInt16LE(20, 6);
+    centralHeader.writeUInt16LE(deflate ? 8 : 0, 10);
     centralHeader.writeUInt32LE(checksum, 16);
-    centralHeader.writeUInt32LE(data.length, 20);
+    centralHeader.writeUInt32LE(compressed.length, 20);
     centralHeader.writeUInt32LE(
-      name === "word/document.xml" ? declaredDocumentSize ?? data.length : data.length,
+      name === "word/document.xml" ? declaredDocumentSize ?? data.length : declaredSize ?? data.length,
       24,
     );
     centralHeader.writeUInt16LE(nameBytes.length, 28);
     centralHeader.writeUInt32LE(offset, 42);
     centralParts.push(centralHeader, nameBytes);
-    offset += localHeader.length + nameBytes.length + data.length;
+    offset += localHeader.length + nameBytes.length + compressed.length;
   }
   const centralDirectory = Buffer.concat(centralParts);
   const end = Buffer.alloc(22);
@@ -207,6 +212,14 @@ test("reports scanned PDFs and rejects PDF page and text limits while cleaning u
   }
 });
 
+test("rejects a real textless PDF as scanned", async () => {
+  const response = await createDocumentExtractionHandler()(
+    formRequest(asFile(createPdf(""), "cv.pdf", "application/pdf")),
+  );
+  assert.equal(response.status, 422);
+  assert.match((await response.json()).error, /skannet/);
+});
+
 test("rejects DOCX archives with excessive expanded document content", async () => {
   let parserCalled = false;
   await assert.rejects(
@@ -230,6 +243,56 @@ test("rejects DOCX archives with excessive expanded document content", async () 
     (error) => error instanceof DocumentExtractionError && error.status === 413,
   );
   assert.equal(parserCalled, false);
+});
+
+test("rejects understated DOCX entry and aggregate expanded sizes before extraction", async () => {
+  const scenarios = [
+    createDocx("x".repeat(8 * 1024 * 1024), { declaredDocumentSize: 1, deflate: true }),
+    createDocx("synthetic", {
+      deflate: true,
+      extraEntries: [
+        { name: "word/media/one", data: Buffer.alloc(7 * 1024 * 1024) },
+        { name: "word/media/two", data: Buffer.alloc(7 * 1024 * 1024) },
+        { name: "word/media/three", data: Buffer.alloc(7 * 1024 * 1024), declaredSize: 1 },
+      ],
+    }),
+  ];
+  for (const archive of scenarios) {
+    let parserCalled = false;
+    await assert.rejects(
+      extractDocumentText(asFile(archive, "cv.docx", DOCX_MIME), {
+        createPdfParser: () => { throw new Error("unexpected PDF parser"); },
+        extractDocxText: async () => {
+          parserCalled = true;
+          return "synthetic";
+        },
+      }),
+      (error) => error instanceof DocumentExtractionError && error.status === 413,
+    );
+    assert.equal(parserCalled, false);
+  }
+});
+
+test("accepts a compressed non-document entry larger than the document limit", async () => {
+  const archive = createDocx("synthetic", {
+    deflate: true,
+    extraEntries: [{ name: "word/media/image", data: Buffer.alloc(9 * 1024 * 1024) }],
+  });
+  const result = await extractDocumentText(asFile(archive, "cv.docx", DOCX_MIME), {
+    createPdfParser: () => { throw new Error("unexpected PDF parser"); },
+    extractDocxText: async () => "synthetic",
+  });
+  assert.equal(result.text, "synthetic");
+});
+
+test("rejects a DOCX with extra central-directory entries beyond its declared count", async () => {
+  const archive = createDocx("synthetic");
+  archive.writeUInt16LE(1, archive.length - 14);
+  archive.writeUInt16LE(1, archive.length - 12);
+  await assert.rejects(
+    extractDocumentText(asFile(archive, "cv.docx", DOCX_MIME)),
+    (error) => error instanceof DocumentExtractionError && error.status === 400,
+  );
 });
 
 test("extraction errors are generic and parser cleanup still runs", async () => {
