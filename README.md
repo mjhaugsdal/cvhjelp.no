@@ -79,6 +79,11 @@ prosjektet lokalt. I «Lag ny CV» kan du fylle ut og validere alle seks steg,
 legge til flere jobber og utdanninger og gå tilbake uten å miste data.
 forhåndsvise CV-en mens du fyller ut, kontrollere oppsummeringen og skrive ut
 eller lagre som PDF. Opplysningene holdes i nettleserens minne og forsvinner
-ved navigasjon bort eller omlasting. «Forbedre CV-en jeg allerede har» viser
-fortsatt en introduksjon. En faktisk Vercel-deploy må verifiseres etter at
+ved navigasjon bort eller omlasting. I «Forbedre CV-en jeg allerede har» kan
+du laste opp PDF eller DOCX, sammenligne usikre felt med tekstuttrekket og
+rette og bekrefte opplysningene før du velger tilbakemelding eller et nytt
+CV-utkast. Enkle overskrifter gjenkjennes, men oppføringer kan bli samlet
+og innhold uten gjenkjent overskrift må legges inn manuelt. Kildeteksten er
+tilgjengelig under gjennomgangen; den sendes ikke direkte til AI. Kontroller
+også feltene for personopplysninger før du ber om AI-forslag. En faktisk Vercel-deploy må verifiseres etter at
 repoet er koblet til en Vercel-konto.

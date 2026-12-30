@@ -113,7 +113,7 @@ test("classic CV includes education, languages, certificates, and courses", () =
 });
 
 test("guided CV page offers live preview and print-to-PDF with printable A4 styling", async () => {
-  const page = await readFile(new URL("../src/app/ny-cv/page.tsx", import.meta.url), "utf8");
+  const page = await readFile(new URL("../src/app/ny-cv/cv-editor.tsx", import.meta.url), "utf8");
   const preview = await readFile(new URL("../src/app/ny-cv/cv-preview.tsx", import.meta.url), "utf8");
   const styles = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
 

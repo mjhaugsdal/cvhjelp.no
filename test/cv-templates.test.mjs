@@ -49,7 +49,7 @@ test("three selectable templates share the document content and recommend by rol
 });
 
 test("template choice is user-controlled and the preview is included in print output", async () => {
-  const page = await readFile(new URL("../src/app/ny-cv/page.tsx", import.meta.url), "utf8");
+  const page = await readFile(new URL("../src/app/ny-cv/cv-editor.tsx", import.meta.url), "utf8");
   const styles = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
 
   assert.match(page, /name="cv-template"/);
