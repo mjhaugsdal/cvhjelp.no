@@ -20,6 +20,22 @@ npm run lint
 npm run build
 ```
 
+## Deploy til GitHub Pages
+
+Sett Pages-kilden til **GitHub Actions** i repository-innstillingene. Workflowen
+bygger og publiserer automatisk ved push til `main`, og kan også startes manuelt.
+Den bruker Pages-adressens basebane, både for prosjektsider og eget domene.
+
+Pages-versjonen er en statisk utgave: å lage og skrive ut en ny CV fungerer,
+men opplasting av eksisterende CV og AI-forslag er ikke tilgjengelig fordi
+disse funksjonene krever server-endepunkter. For å teste eksporten lokalt:
+
+```sh
+NEXT_PUBLIC_GITHUB_PAGES=true PAGES_BASE_PATH=/cvhjelp.no npm run build
+```
+
+Bygget ligger i `out`. Bruk tom `PAGES_BASE_PATH` for publisering på roten.
+
 ## Deploy til Vercel
 
 1. Importer GitHub-repoet `mjhaugsdal/cvhjelp.no` fra [Vercel](https://vercel.com/new).
@@ -38,7 +54,7 @@ er derfor oppgitt som verifisert.
 AI-endepunktet krever `ANTHROPIC_API_KEY` og `ANTHROPIC_MODEL` på serveren.
 Ikke legg hemmeligheter i repoet eller i klienteksponerte `NEXT_PUBLIC_`-variabler;
 bruk server-side miljøvariabler i Vercel og lokalt en ikke-innsjekket `.env.local`.
-GitHub Pages støtter ikke API-endepunktet og brukes derfor ikke til deploy.
+GitHub Pages støtter ikke API-endepunktene og trenger ikke disse variablene.
 Input med åpenbare e-postadresser, telefonnumre eller nettadresser avvises, men
 filteret kan ikke oppdage alle personopplysninger. Fjern identifiserende
 opplysninger før tekst sendes til AI-tjenesten.
