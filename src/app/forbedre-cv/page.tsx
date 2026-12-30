@@ -43,6 +43,10 @@ export default function ImproveCvPage() {
       <Link className="back-link focus-ring" href="/">← Til forsiden</Link>
       <p className="eyebrow">Forbedre CV-en</p>
       <h1>Bruk CV-en som utgangspunkt</h1>
+      {process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? (
+        <p>Opplasting av CV er ikke tilgjengelig på GitHub Pages fordi tekstuttrekk krever en server. Du kan fortsatt lage en ny CV.</p>
+      ) : (
+      <>
       <p>Last opp en PDF med tekst eller en DOCX-fil. Du får kontrollere og redigere uttrekket før du velger videre handling.</p>
       <p>Filen sendes til serveren for tekstuttrekk. Opplysninger sendes ikke til AI før du har kontrollert og bekreftet dem og selv ber om forslag.</p>
       <form className="cv-form" onSubmit={extract}>
@@ -53,6 +57,8 @@ export default function ImproveCvPage() {
         {error && <p className="cv-error" role="alert">{error}</p>}
         <button className="cv-primary" type="submit" disabled={!file || loading}>{loading ? "Leser filen…" : "Les og kontroller CV-en"}</button>
       </form>
+      </>
+      )}
     </main>
   );
 }

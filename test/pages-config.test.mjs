@@ -12,8 +12,17 @@ function readConfig(env) {
   return JSON.parse(output);
 }
 
-test("legacy Pages environment variables do not enable static export", () => {
-  const config = readConfig({ GITHUB_PAGES: "true", PAGES_BASE_PATH: "/cvhjelp.no" });
+test("Pages builds export static pages under the configured base path", () => {
+  const config = readConfig({ NEXT_PUBLIC_GITHUB_PAGES: "true", PAGES_BASE_PATH: "/cvhjelp.no" });
+  assert.equal(config.output, "export");
+  assert.equal(config.basePath, "/cvhjelp.no");
+  assert.equal(config.trailingSlash, true);
+  assert.deepEqual(config.pageExtensions, ["tsx"]);
+  assert.equal(config.cacheComponents, undefined);
+});
+
+test("ordinary builds retain the Next.js defaults", () => {
+  const config = readConfig({ NEXT_PUBLIC_GITHUB_PAGES: "", PAGES_BASE_PATH: "/cvhjelp.no" });
   assert.equal(config.output, undefined);
   assert.equal(config.basePath, undefined);
   assert.equal(config.trailingSlash, undefined);
@@ -21,11 +30,7 @@ test("legacy Pages environment variables do not enable static export", () => {
   assert.equal(config.partialPrefetching, true);
 });
 
-test("ordinary builds retain the Next.js defaults", () => {
-  const config = readConfig({ GITHUB_PAGES: "", PAGES_BASE_PATH: "/cvhjelp.no" });
-  assert.equal(config.output, undefined);
-  assert.equal(config.basePath, undefined);
-  assert.equal(config.trailingSlash, undefined);
-  assert.equal(config.cacheComponents, true);
-  assert.equal(config.partialPrefetching, true);
+test("Pages builds support a root deployment", () => {
+  const config = readConfig({ NEXT_PUBLIC_GITHUB_PAGES: "true", PAGES_BASE_PATH: "" });
+  assert.equal(config.basePath, "");
 });

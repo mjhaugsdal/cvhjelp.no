@@ -119,6 +119,10 @@ export function AISuggestionsReview({
     ));
   }
 
+  if (process.env.NEXT_PUBLIC_GITHUB_PAGES === "true") {
+    return <p>AI-forslag er ikke tilgjengelig på GitHub Pages fordi funksjonen krever en server.</p>;
+  }
+
   return (
     <section className="ai-review" aria-label="AI-forslag">
       <h3>AI-forslag</h3>
