@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { normalizeImportedCv } from "../src/lib/import-cv.ts";
 import { createAISuggestionsInput } from "../src/lib/ai-review.ts";
@@ -48,4 +49,21 @@ test("limits automatically created skills while keeping unusual text as data", (
   const document = normalizeImportedCv(`Ferdigheter\nconstructor\n${Array.from({ length: 30 }, (_, index) => `Ferdighet ${index}`).join("\n")}`);
   assert.equal(document.content.skills.length, 20);
   assert.equal(document.content.skills[0].name, "constructor");
+});
+
+test("unsupported sections end the active section until another recognized heading", () => {
+  for (const heading of ["SPRÅK:", "Språkkunnskaper", "Sertifikat", "Sertifikater", "Sertifiseringer", "Kurs", "Referanse", "Referanser", "Kontakt", "Kontaktinformasjon", "Kontaktopplysninger", "Personalia", "Personopplysninger"]) {
+    for (const previous of ["Profil", "Arbeidserfaring", "Utdanning", "Ferdigheter"]) {
+      const document = normalizeImportedCv(`${previous}\nBehold\n${heading}\nIkke importer\nFerdigheter\nFigma`);
+      assert.deepEqual(document.content.skills.map(({ name }) => name), previous === "Ferdigheter" ? ["Behold", "Figma"] : ["Figma"]);
+      assert.doesNotMatch(JSON.stringify(document.content), /Ikke importer/);
+      assert.doesNotMatch(JSON.stringify(createAISuggestionsInput(document, undefined, "review")), /Ikke importer/);
+    }
+  }
+});
+
+test("imported editor focuses the step heading when mounted", async () => {
+  const editor = await readFile(new URL("../src/app/ny-cv/cv-editor.tsx", import.meta.url), "utf8");
+  assert.match(editor, /useEffect\(\(\) => \{ if \(source\) heading\.current\?\.focus\(\); \}, \[source\]\)/);
+  assert.match(editor, /<h2 tabIndex=\{-1\} ref=\{heading\}>/);
 });

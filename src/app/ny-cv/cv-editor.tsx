@@ -54,6 +54,7 @@ export function CvEditor({ initialDocument, source }: { initialDocument?: CVDocu
   const recommendation = getTemplateRecommendation(document);
 
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo); }, [photo]);
+  useEffect(() => { if (source) heading.current?.focus(); }, [source]);
 
   function setContent<K extends keyof Content>(key: K, value: Content[K]) {
     setDocument((current) => ({ ...current, content: { ...current.content, [key]: value } }));

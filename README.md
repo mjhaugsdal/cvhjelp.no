@@ -83,8 +83,10 @@ ved navigasjon bort eller omlasting. I «Forbedre CV-en jeg allerede har» kan
 du laste opp PDF eller DOCX, sammenligne usikre felt med tekstuttrekket og
 rette og bekrefte opplysningene før du velger tilbakemelding eller et nytt
 CV-utkast. Enkle overskrifter gjenkjennes, men oppføringer kan bli samlet
-og innhold uten gjenkjent overskrift samt ferdigheter utover de første 20 må
-legges inn manuelt. Kildeteksten er
+og ferdigheter utover de første 20 må legges inn manuelt. Språk, sertifikater,
+kurs, referanser og kontaktopplysninger med gjenkjente overskrifter importeres
+ikke automatisk. Andre ukjente overskrifter kan bli tolket som innhold i
+forrige seksjon. Kildeteksten er
 tilgjengelig under gjennomgangen; den sendes ikke direkte til AI. Kontroller
 også feltene for personopplysninger før du ber om AI-forslag. En faktisk Vercel-deploy må verifiseres etter at
 repoet er koblet til en Vercel-konto.

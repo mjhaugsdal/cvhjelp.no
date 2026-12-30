@@ -13,6 +13,14 @@ const headings: Record<string, Section> = {
   kompetanse: "skills",
 };
 
+const unsupportedHeadings = new Set([
+  "språk", "språkkunnskaper",
+  "sertifikat", "sertifikater", "sertifiseringer",
+  "kurs",
+  "referanse", "referanser",
+  "kontakt", "kontaktinformasjon", "kontaktopplysninger", "personalia", "personopplysninger",
+]);
+
 export function normalizeImportedCv(text: string) {
   const sections: Record<Section, string[]> = {
     profile: [], experience: [], education: [], skills: [],
@@ -23,6 +31,8 @@ export function normalizeImportedCv(text: string) {
     const heading = Object.hasOwn(headings, key) ? headings[key] : undefined;
     if (heading) {
       section = heading;
+    } else if (unsupportedHeadings.has(key)) {
+      section = undefined;
     } else if (section) {
       sections[section].push(line);
     }
