@@ -6,12 +6,12 @@ function Brand() {
     <Link
       href="/"
       className="brand focus-ring"
-      aria-label="CVhjelp.no – til forsiden"
+      aria-label="CVsmart.no – til forsiden"
     >
       <span className="brand-mark" aria-hidden="true">
         c
       </span>
-      <span>cvhjelp.no</span>
+      <span>cvsmart.no</span>
     </Link>
   );
 }
