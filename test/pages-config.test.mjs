@@ -28,6 +28,9 @@ test("ordinary builds retain the Next.js defaults", () => {
   assert.equal(config.trailingSlash, undefined);
   assert.equal(config.cacheComponents, true);
   assert.equal(config.partialPrefetching, true);
+  assert.deepEqual(config.outputFileTracingIncludes["/api/documents/extract"], [
+    "./node_modules/@napi-rs/canvas*/**/*",
+  ]);
 });
 
 test("Pages builds support a root deployment", () => {

@@ -1,6 +1,5 @@
 import { createInflateRaw } from "node:zlib";
 import mammoth from "mammoth";
-import { PDFParse } from "pdf-parse";
 
 export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 export const MAX_PDF_PAGES = 50;
@@ -27,12 +26,13 @@ type PdfParser = {
 };
 
 type ExtractionDependencies = {
-  createPdfParser: (data: Uint8Array) => PdfParser;
+  createPdfParser: (data: Uint8Array) => PdfParser | Promise<PdfParser>;
   extractDocxText: (buffer: Buffer) => Promise<string>;
 };
 
 const defaultDependencies: ExtractionDependencies = {
-  createPdfParser: (data) => {
+  createPdfParser: async (data) => {
+    const { PDFParse } = await import("pdf-parse");
     const parser = new PDFParse({ data: data.slice() });
     return {
       getInfo: () => parser.getInfo(),
@@ -205,7 +205,7 @@ export async function extractDocumentText(
     let pageCount: number | undefined;
 
     if (type === "pdf") {
-      parser = dependencies.createPdfParser(data);
+      parser = await dependencies.createPdfParser(data);
       pageCount = (await parser.getInfo()).total;
       if (pageCount > MAX_PDF_PAGES) {
         throw new DocumentExtractionError(413, "PDF-en har for mange sider. Maksgrensen er 50 sider.");

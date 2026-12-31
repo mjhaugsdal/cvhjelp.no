@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
         pageExtensions: ["tsx"],
       }
     : { cacheComponents: true, partialPrefetching: true }),
+  outputFileTracingIncludes: {
+    "/api/documents/extract": ["./node_modules/@napi-rs/canvas*/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

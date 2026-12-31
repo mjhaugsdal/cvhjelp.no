@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { deflateRawSync } from "node:zlib";
 import {
@@ -357,6 +358,43 @@ test("extraction endpoint returns Norwegian text and never caches the response",
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.match((await response.json()).text, /norsk saksbehandling/);
+});
+
+test("DOCX extraction works when the PDF parser cannot load", () => {
+  const result = spawnSync(process.execPath, [
+    "--import", "tsx", "--input-type=module", "-e",
+    `
+      import assert from "node:assert/strict";
+      import { register } from "node:module";
+      const signal = new Int32Array(new SharedArrayBuffer(4));
+      register("data:text/javascript," + encodeURIComponent(\`
+        let signal;
+        export function initialize(data) { signal = data.signal; }
+        export async function resolve(specifier, context, nextResolve) {
+          if (specifier === "pdf-parse") {
+            Atomics.store(signal, 0, 1);
+            throw new Error("PDF parser unavailable");
+          }
+          return nextResolve(specifier, context);
+        }
+      \`), { parentURL: import.meta.url, data: { signal } });
+      const { createDocumentExtractionHandler } = await import("./src/lib/server/document-extraction-handler.ts");
+      const handler = createDocumentExtractionHandler();
+      const upload = (bytes, name, type) => {
+        const form = new FormData();
+        form.append("file", new File([bytes], name, { type }));
+        return new Request("https://example.test/api/documents/extract", { method: "POST", body: form });
+      };
+      const docx = await handler(upload(Buffer.from(process.argv[1], "base64"), "cv.docx", "${DOCX_MIME}"));
+      assert.equal(docx.status, 200);
+      assert.match((await docx.json()).text, /norsk saksbehandling/);
+      const pdf = await handler(upload(Buffer.from("%PDF-1.0"), "cv.pdf", "application/pdf"));
+      assert.equal(pdf.status, 400);
+      assert.equal(Atomics.load(signal, 0), 1);
+    `,
+    createDocx("Erfaring med norsk saksbehandling.").toString("base64"),
+  ], { cwd: new URL("..", import.meta.url), encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
 });
 
 test("extraction endpoint rejects malformed and oversized requests without caching", async () => {
