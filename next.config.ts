@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
         pageExtensions: ["tsx"],
       }
     : { cacheComponents: true, partialPrefetching: true }),
+  serverExternalPackages: ["pdf-parse"],
   outputFileTracingIncludes: {
     "/api/documents/extract": ["./node_modules/@napi-rs/canvas*/**/*"],
   },
