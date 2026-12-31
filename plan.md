@@ -1,4 +1,4 @@
-# CVhjelp.no – MVP-plan
+# CVsmart.no – MVP-plan
 
 ## Mål og rammer
 
@@ -174,7 +174,7 @@ oppfølging av prosjekteier.
 
 - Test hele flyten med 5–10 jobbsøkere først og rett de største problemene.
   Test store filer, feilende AI-kall, mobiler, PDF og midlertidig opprydding.
-- Koble `cvhjelp.no`, kontroller rot- og www-domene samt HTTPS. Legg bare til
+- Koble `cvsmart.no`, kontroller rot- og www-domene samt HTTPS. Legg bare til
   personvernvennlig trafikkmåling dersom det er nødvendig.
 - **Ferdig når:** en ukjent bruker kan fullføre uten hjelp, og dataflyt og
   kostnad er forstått. Mål videre mot 20–30 testbrukere og minst 10

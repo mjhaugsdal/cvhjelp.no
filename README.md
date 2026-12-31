@@ -1,4 +1,4 @@
-# cvhjelp.no
+# cvsmart.no
 
 En norsk Next.js-app for å komme i gang med CV-en. Appen inneholder en
 responsiv forside og et veiledet skjema for å lage en ny CV.
@@ -31,14 +31,14 @@ men opplasting av eksisterende CV og AI-forslag er ikke tilgjengelig fordi
 disse funksjonene krever server-endepunkter. For å teste eksporten lokalt:
 
 ```sh
-NEXT_PUBLIC_GITHUB_PAGES=true PAGES_BASE_PATH=/cvhjelp.no npm run build
+NEXT_PUBLIC_GITHUB_PAGES=true PAGES_BASE_PATH=/cvsmart.no npm run build
 ```
 
 Bygget ligger i `out`. Bruk tom `PAGES_BASE_PATH` for publisering på roten.
 
 ## Deploy til Vercel
 
-1. Importer GitHub-repoet `mjhaugsdal/cvhjelp.no` fra [Vercel](https://vercel.com/new).
+1. Importer GitHub-repoet `mjhaugsdal/cvsmart.no` fra [Vercel](https://vercel.com/new).
 2. Behold standardinnstillingene for Next.js og konfigurer servervariablene
    `ANTHROPIC_API_KEY` og `ANTHROPIC_MODEL` før Vercel bygger prosjektet.
 3. Åpne den genererte `*.vercel.app`-adressen og kontroller forsiden og begge
